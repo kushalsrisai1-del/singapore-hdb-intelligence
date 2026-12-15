@@ -1,0 +1,436 @@
+{
+  "rows": 993104,
+  "errors": [],
+  "warnings": {
+    "floor_area_outside_25_300_sqm": 2,
+    "price_outside_5k_2m": 0,
+    "remaining_lease_outside_0_99": 109,
+    "sold_before_lease_start": 51,
+    "exact_duplicate_rows": 2017,
+    "official_lease_differs_from_estimate_over_2_years": 1
+  },
+  "coverage": {
+    "first_month": "1990-01",
+    "last_month": "2026-12",
+    "missing_months": [],
+    "partial_months": [
+      "2026-12"
+    ],
+    "partial_month_rows": 935,
+    "per_year": {
+      "1990": {
+        "rows": 12505,
+        "months": 12,
+        "first_month": "1990-01",
+        "last_month": "1990-12"
+      },
+      "1991": {
+        "rows": 12855,
+        "months": 12,
+        "first_month": "1991-01",
+        "last_month": "1991-12"
+      },
+      "1992": {
+        "rows": 14503,
+        "months": 12,
+        "first_month": "1992-01",
+        "last_month": "1992-12"
+      },
+      "1993": {
+        "rows": 18116,
+        "months": 12,
+        "first_month": "1993-01",
+        "last_month": "1993-12"
+      },
+      "1994": {
+        "rows": 26373,
+        "months": 12,
+        "first_month": "1994-01",
+        "last_month": "1994-12"
+      },
+      "1995": {
+        "rows": 27289,
+        "months": 12,
+        "first_month": "1995-01",
+        "last_month": "1995-12"
+      },
+      "1996": {
+        "rows": 34919,
+        "months": 12,
+        "first_month": "1996-01",
+        "last_month": "1996-12"
+      },
+      "1997": {
+        "rows": 31759,
+        "months": 12,
+        "first_month": "1997-01",
+        "last_month": "1997-12"
+      },
+      "1998": {
+        "rows": 51095,
+        "months": 12,
+        "first_month": "1998-01",
+        "last_month": "1998-12"
+      },
+      "1999": {
+        "rows": 57782,
+        "months": 12,
+        "first_month": "1999-01",
+        "last_month": "1999-12"
+      },
+      "2000": {
+        "rows": 34862,
+        "months": 12,
+        "first_month": "2000-01",
+        "last_month": "2000-12"
+      },
+      "2001": {
+        "rows": 38055,
+        "months": 12,
+        "first_month": "2001-01",
+        "last_month": "2001-12"
+      },
+      "2002": {
+        "rows": 36098,
+        "months": 12,
+        "first_month": "2002-01",
+        "last_month": "2002-12"
+      },
+      "2003": {
+        "rows": 29003,
+        "months": 12,
+        "first_month": "2003-01",
+        "last_month": "2003-12"
+      },
+      "2004": {
+        "rows": 29112,
+        "months": 12,
+        "first_month": "2004-01",
+        "last_month": "2004-12"
+      },
+      "2005": {
+        "rows": 30045,
+        "months": 12,
+        "first_month": "2005-01",
+        "last_month": "2005-12"
+      },
+      "2006": {
+        "rows": 27427,
+        "months": 12,
+        "first_month": "2006-01",
+        "last_month": "2006-12"
+      },
+      "2007": {
+        "rows": 26982,
+        "months": 12,
+        "first_month": "2007-01",
+        "last_month": "2007-12"
+      },
+      "2008": {
+        "rows": 27262,
+        "months": 12,
+        "first_month": "2008-01",
+        "last_month": "2008-12"
+      },
+      "2009": {
+        "rows": 30482,
+        "months": 12,
+        "first_month": "2009-01",
+        "last_month": "2009-12"
+      },
+      "2010": {
+        "rows": 34854,
+        "months": 12,
+        "first_month": "2010-01",
+        "last_month": "2010-12"
+      },
+      "2011": {
+        "rows": 22281,
+        "months": 12,
+        "first_month": "2011-01",
+        "last_month": "2011-12"
+      },
+      "2012": {
+        "rows": 23198,
+        "months": 12,
+        "first_month": "2012-01",
+        "last_month": "2012-12"
+      },
+      "2013": {
+        "rows": 16097,
+        "months": 12,
+        "first_month": "2013-01",
+        "last_month": "2013-12"
+      },
+      "2014": {
+        "rows": 16096,
+        "months": 12,
+        "first_month": "2014-01",
+        "last_month": "2014-12"
+      },
+      "2015": {
+        "rows": 17780,
+        "months": 12,
+        "first_month": "2015-01",
+        "last_month": "2015-12"
+      },
+      "2016": {
+        "rows": 19373,
+        "months": 12,
+        "first_month": "2016-01",
+        "last_month": "2016-12"
+      },
+      "2017": {
+        "rows": 20509,
+        "months": 12,
+        "first_month": "2017-01",
+        "last_month": "2017-12"
+      },
+      "2018": {
+        "rows": 21561,
+        "months": 12,
+        "first_month": "2018-01",
+        "last_month": "2018-12"
+      },
+      "2019": {
+        "rows": 22186,
+        "months": 12,
+        "first_month": "2019-01",
+        "last_month": "2019-12"
+      },
+      "2020": {
+        "rows": 23333,
+        "months": 12,
+        "first_month": "2020-01",
+        "last_month": "2020-12"
+      },
+      "2021": {
+        "rows": 29087,
+        "months": 12,
+        "first_month": "2021-01",
+        "last_month": "2021-12"
+      },
+      "2022": {
+        "rows": 26720,
+        "months": 12,
+        "first_month": "2022-01",
+        "last_month": "2022-12"
+      },
+      "2023": {
+        "rows": 25754,
+        "months": 12,
+        "first_month": "2023-01",
+        "last_month": "2023-12"
+      },
+      "2024": {
+        "rows": 27832,
+        "months": 12,
+        "first_month": "2024-01",
+        "last_month": "2024-12"
+      },
+      "2025": {
+        "rows": 25084,
+        "months": 12,
+        "first_month": "2025-01",
+        "last_month": "2025-12"
+      },
+      "2026": {
+        "rows": 24835,
+        "months": 12,
+        "first_month": "2026-01",
+        "last_month": "2026-12"
+      }
+    },
+    "per_source": {
+      "resale_1990_1999": {
+        "rows": 287196,
+        "first_month": "1990-01",
+        "last_month": "1999-12",
+        "date_basis": "approval"
+      },
+      "resale_2000_2012feb": {
+        "rows": 369651,
+        "first_month": "2000-01",
+        "last_month": "2012-02",
+        "date_basis": "approval"
+      },
+      "resale_2012mar_2014": {
+        "rows": 52203,
+        "first_month": "2012-03",
+        "last_month": "2014-12",
+        "date_basis": "registration"
+      },
+      "resale_2015_2016": {
+        "rows": 37153,
+        "first_month": "2015-01",
+        "last_month": "2016-12",
+        "date_basis": "registration"
+      },
+      "resale_2017_onwards": {
+        "rows": 246901,
+        "first_month": "2017-01",
+        "last_month": "2026-12",
+        "date_basis": "registration"
+      }
+    }
+  },
+  "remaining_lease": {
+    "rows_by_source": {
+      "estimated": 709050,
+      "official": 284054
+    },
+    "estimate_vs_official_years": {
+      "resale_2015_2016": {
+        "rows_compared": 37153,
+        "mean_difference": 0.516,
+        "mean_absolute_difference": 0.554,
+        "p95_absolute_difference": 1.167,
+        "max_absolute_difference": 1.417,
+        "rows_differing_over_2_years": 0
+      },
+      "resale_2017_onwards": {
+        "rows_compared": 246901,
+        "mean_difference": -0.001,
+        "mean_absolute_difference": 0.246,
+        "p95_absolute_difference": 0.5,
+        "max_absolute_difference": 15.417,
+        "rows_differing_over_2_years": 1
+      }
+    }
+  },
+  "categories": {
+    "towns": [
+      "ANG MO KIO",
+      "BEDOK",
+      "BISHAN",
+      "BUKIT BATOK",
+      "BUKIT MERAH",
+      "BUKIT PANJANG",
+      "BUKIT TIMAH",
+      "CENTRAL AREA",
+      "CHOA CHU KANG",
+      "CLEMENTI",
+      "GEYLANG",
+      "HOUGANG",
+      "JURONG EAST",
+      "JURONG WEST",
+      "KALLANG/WHAMPOA",
+      "LIM CHU KANG",
+      "MARINE PARADE",
+      "PASIR RIS",
+      "PUNGGOL",
+      "QUEENSTOWN",
+      "SEMBAWANG",
+      "SENGKANG",
+      "SERANGOON",
+      "TAMPINES",
+      "TOA PAYOH",
+      "WOODLANDS",
+      "YISHUN"
+    ],
+    "flat_types": [
+      "1 ROOM",
+      "2 ROOM",
+      "3 ROOM",
+      "4 ROOM",
+      "5 ROOM",
+      "EXECUTIVE",
+      "MULTI-GENERATION"
+    ],
+    "flat_models": [
+      "2-ROOM",
+      "3GEN",
+      "ADJOINED FLAT",
+      "APARTMENT",
+      "DBSS",
+      "IMPROVED",
+      "IMPROVED-MAISONETTE",
+      "MAISONETTE",
+      "MODEL A",
+      "MODEL A-MAISONETTE",
+      "MODEL A2",
+      "MULTI GENERATION",
+      "NEW GENERATION",
+      "PREMIUM APARTMENT",
+      "PREMIUM APARTMENT LOFT",
+      "PREMIUM MAISONETTE",
+      "SIMPLIFIED",
+      "STANDARD",
+      "TERRACE",
+      "TYPE S1",
+      "TYPE S2"
+    ]
+  },
+  "resale_price_index": {
+    "rows": 147,
+    "first_quarter": "1990-Q1",
+    "last_quarter": "2026-Q3"
+  },
+  "built_at": "2026-12-15T05:15:17+00:00",
+  "partial_month_rule": "Months on or after 2026-12 (the build month) are flagged as partial, because HDB is still registering transactions for them.",
+  "sources": {
+    "planning_area_boundary_2019": {
+      "dataset_id": "d_4765db0e87b9c86336792efe8a1f7a66",
+      "title": "Master Plan 2019 Planning Area Boundary (No Sea)",
+      "source_url": "https://data.gov.sg/datasets/d_4765db0e87b9c86336792efe8a1f7a66/view",
+      "downloaded_at": "2026-12-15T05:09:55+00:00",
+      "source_last_updated": "2025-12-05T10:07:55+08:00",
+      "records": 55,
+      "sha256": "f23856251b467089f788d0fff72ef5a38e753f21aa69b4352401d7ed50d380cc"
+    },
+    "resale_1990_1999": {
+      "dataset_id": "d_ebc5ab87086db484f88045b47411ebc5",
+      "title": "Resale Flat Prices (Based on Approval Date), 1990 - 1999",
+      "source_url": "https://data.gov.sg/datasets/d_ebc5ab87086db484f88045b47411ebc5/view",
+      "downloaded_at": "2026-12-15T05:06:02+00:00",
+      "source_last_updated": "2024-08-28T14:26:27+08:00",
+      "records": 287196,
+      "sha256": "2e064923f41cc96536db04c978901695aa0191022829895cf4ce177e42afad57"
+    },
+    "resale_2000_2012feb": {
+      "dataset_id": "d_43f493c6c50d54243cc1eab0df142d6a",
+      "title": "Resale Flat Prices (Based on Approval Date), 2000 - Feb 2012",
+      "source_url": "https://data.gov.sg/datasets/d_43f493c6c50d54243cc1eab0df142d6a/view",
+      "downloaded_at": "2026-12-15T05:06:20+00:00",
+      "source_last_updated": "2024-08-28T14:06:52+08:00",
+      "records": 369651,
+      "sha256": "5f6a72bd7b9120281863beb1fc4c89aa5f4923f00b0f6c52494c4347363f2c36"
+    },
+    "resale_2012mar_2014": {
+      "dataset_id": "d_2d5ff9ea31397b66239f245f57751537",
+      "title": "Resale Flat Prices (Based on Registration Date), From Mar 2012 to Dec 2014",
+      "source_url": "https://data.gov.sg/datasets/d_2d5ff9ea31397b66239f245f57751537/view",
+      "downloaded_at": "2026-12-15T05:06:37+00:00",
+      "source_last_updated": "2024-08-28T13:56:45+08:00",
+      "records": 52203,
+      "sha256": "6a16e2dc78f70048ec1a522b59a9727581c36e45e02022641c53e755a7657c72"
+    },
+    "resale_2015_2016": {
+      "dataset_id": "d_ea9ed51da2787afaf8e51f827c304208",
+      "title": "Resale Flat Prices (Based on Registration Date), From Jan 2015 to Dec 2016",
+      "source_url": "https://data.gov.sg/datasets/d_ea9ed51da2787afaf8e51f827c304208/view",
+      "downloaded_at": "2026-12-15T05:06:55+00:00",
+      "source_last_updated": "2024-08-28T13:41:10+08:00",
+      "records": 37153,
+      "sha256": "4ff7ce4a4f642fb384d2b75a42e75b0477e50005f4aaa9989591a7a92507d185"
+    },
+    "resale_2017_onwards": {
+      "dataset_id": "d_8b84c4ee58e3cfc0ece0d773c8ca6abc",
+      "title": "Resale flat prices based on registration date from Jan-2017 onwards",
+      "source_url": "https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view",
+      "downloaded_at": "2026-12-15T05:07:14+00:00",
+      "source_last_updated": "2026-12-15T02:10:20+08:00",
+      "records": 246901,
+      "sha256": "24409ec0cbba3db2a1d3f379c0fd7924e9f160bb40ddbcc07453a969d32a9534"
+    },
+    "resale_price_index": {
+      "dataset_id": "d_14f63e595975691e7c24a27ae4c07c79",
+      "title": "HDB Resale Price Index (1Q2009 = 100), Quarterly",
+      "source_url": "https://data.gov.sg/datasets/d_14f63e595975691e7c24a27ae4c07c79/view",
+      "downloaded_at": "2026-12-15T05:07:31+00:00",
+      "source_last_updated": "2026-10-27T15:59:35+08:00",
+      "records": 147,
+      "sha256": "c5ce350679007db8d2996212994aa01d0d6498ef38871ea13a34e4788cc1789e"
+    }
+  }
+}
