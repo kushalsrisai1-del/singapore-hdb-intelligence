@@ -4,11 +4,11 @@
 |---|---|---|
 | Tests | pytest | **156 passed** (project folder). Fresh copy of only the publishable files: **154 passed, 2 skipped** (see below) |
 | Lint | Ruff (E, F, I, B, UP) | All checks passed |
-| Code security | **Bandit 1.9.4**, run as `python -m bandit -r src app` | **No issues at any severity** (4,915 lines scanned). The `bandit.exe` launcher is blocked by Windows Smart App Control, but running it through Python works. No security setting was changed |
+| Code security | **Bandit 1.9.4**, run as `python -m bandit -r src app` | **No issues at any severity** (4,915 lines scanned). Run as a Python module because Windows Smart App Control on the development machine blocks the `bandit.exe` launcher. No security setting was changed |
 | Code security | Ruff security rules `S` (flake8-bandit) | All checks passed |
 | Dependency vulnerabilities | pip-audit 2.10.1 | **No known vulnerabilities**, both in `requirements-dev.txt` (resolved with all sub-dependencies) and in all 52 packages installed in the project environment |
 | Secrets | Pattern scan of all publishable files (API keys, AWS keys and signed URLs, GitHub tokens, private keys, passwords) | None found |
-| Personal or company information | Scan for the developer's work email, company name, local user paths, OneDrive | None found. The only personal details are the name in `LICENSE` and the GitHub no-reply email in commits, as you chose |
+| Personal information | Scan for email addresses, organisation names, local user paths and cloud-sync folders | None found. The only personal details are the author's name in `LICENSE` and the author's GitHub no-reply email in commit metadata |
 | Risky code | Search for `eval`, `exec`, `subprocess`, `os.system`, `pickle.load` | None. The single `joblib.load` is restricted to files inside `models/` (tested) |
 | Workflow files | YAML parse plus review | Valid. CI has read-only permissions; only the update job has `contents: write`, and it uses it only after a successful update. The API key comes only from a secret |
 | Dependency integrity | `pip check` | No broken requirements |
@@ -48,5 +48,5 @@ Both run, and pass, in the full local project.
   choices, numbers or official dataset values. There is **no free-text input**, so visitors cannot
   inject content.
 - **GitHub Actions versions** are pinned to major tags (`@v4`, `@v5`). Pinning to exact commit
-  hashes is stricter. Dependabot can keep them updated once the repository is on GitHub.
+  hashes is stricter. Dependabot can keep them updated.
 - **Map tiles** load from CARTO/OpenStreetMap in the visitor's browser (third-party requests).

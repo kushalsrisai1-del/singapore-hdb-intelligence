@@ -66,7 +66,7 @@ Key findings from the analysis:
 ## Architecture
 
 ```mermaid
-flowchart LR
+flowchart TB
     G["data.gov.sg\nHDB resale (5 datasets)\nResale Price Index\nURA boundaries"] --> I["Ingest\nretries, rate limits,\nchecksums"]
     I --> C["Clean + validate\n993k sales, 1990–2026"]
     C --> P[("Processed Parquet")]
@@ -94,8 +94,9 @@ flowchart LR
    - Price index used only from earlier, already-published quarters.
    - Encoders learned on training data only.
    - Audited for leakage; results reproducible to rounding noise.
-4. **Explanations:** the `shap` library could not run on the development machine, so exact SHAP
-   values are computed directly over all 2⁸ input combinations. They are verified against
+4. **Explanations:** the `shap` library was blocked by Windows Smart App Control on the
+   development machine, so exact SHAP values are computed directly over all 2⁸ input
+   combinations. They are verified against
    closed-form results and a brute-force calculation, and add up to every prediction.
 5. **App and automation:**
    - The app reads committed data only.
@@ -124,7 +125,7 @@ flowchart LR
 ## Run it yourself (Windows PowerShell)
 
 ```powershell
-git clone <repository-url>
+git clone https://github.com/kushalsrisai1-del/singapore-hdb-intelligence.git
 cd singapore-hdb-intelligence
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1

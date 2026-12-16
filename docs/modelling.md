@@ -223,7 +223,7 @@ from the training data, the larger the error, which is drift again.
 - Market drift: accuracy falls when prices move quickly after training ends.
 - The test year is partial (Jan–Nov 2026).
 - Evaluation is based on one validation year and one test year. The backtest gives a wider view.
-- scikit-learn is pinned to 1.6.1, because newer builds were blocked by Windows Smart App Control
+- scikit-learn is pinned to 1.6.1 because newer builds were blocked by Windows Smart App Control
   on the development machine. 1.6.1 passes all tests.
 
 ## 10. Saved outputs

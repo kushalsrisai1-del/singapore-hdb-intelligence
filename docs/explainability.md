@@ -25,9 +25,9 @@ streamlit run app/xai_app.py --server.port 8503  # XAI preview
 ## 2. Custom exact SHAP implementation
 
 ### Why custom?
-The standard `shap` library could not be loaded on the development machine. Windows Smart App
-Control blocked a SciPy file that `shap` imports (`scipy/io/matlab/_mio_utils.pyd`). We did not
-change any security settings, SciPy or scikit-learn. With only 8 inputs, exact SHAP values can
+On the development machine, Windows Smart App Control blocked a SciPy file that the standard
+`shap` library imports (`scipy/io/matlab/_mio_utils.pyd`), so `shap` could not be loaded. No
+security settings, SciPy or scikit-learn versions were changed. With only 8 inputs, exact SHAP values can
 be computed directly, so `shap` was uninstalled. It was never added to `requirements.txt`.
 
 ### What a SHAP value is

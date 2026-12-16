@@ -90,7 +90,7 @@ roughly $800 less error per sale) but consistent: every validation year, both me
 flat type and lease band, and a confidence interval that excludes zero. It also makes the model
 simpler, with 8 inputs instead of 9.
 
-**Proposed next steps (only with your approval):**
+**Proposed next steps (subject to review):**
 1. Make the experimental setup the selected model.
 2. Retrain it on 2017–2025 (same method as Milestone 4).
 3. Run the 2026 test **once** and report it next to the existing Milestone 4 result, without

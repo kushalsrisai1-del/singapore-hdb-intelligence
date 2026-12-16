@@ -8,7 +8,7 @@ approval, after the controlled experiment in
 
 | Item | Value |
 |---|---|
-| Model file | `models/selected/gradient_boosting_8_inputs.joblib` (not tracked by Git) |
+| Model file | `models/selected/gradient_boosting_8_inputs.joblib` (tracked in Git; used by the app) |
 | Metadata | `reports/selected_model/metadata.json` (inputs, input order, categories, settings, versions, data checksums) |
 | Inputs | town, flat type, floor area, storey, flat model, lease start year, sale date, previous-quarter price index |
 | Order inside the model | town, flat type, flat model, floor area, storey, lease start year, sale date, price index (categories first). Columns are matched by name, so the order of a DataFrame passed in does not matter (tested) |

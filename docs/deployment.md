@@ -1,7 +1,8 @@
 # Deployment Architecture and Readiness (Milestone 7)
 
-**Status:** prepared and tested locally. **Not committed, pushed, published or deployed.** Each
-of those steps needs explicit approval.
+**Status:** prepared and tested locally, and published to a **private** GitHub repository with
+GitHub Actions disabled. **The app is not deployed.** The remaining steps (enabling Actions,
+making the repository public and deploying) are carried out only after review.
 
 ## 1. Architecture (all free)
 
@@ -116,12 +117,12 @@ Repository settings required:
    default ([docs](https://docs.github.com/en/actions/tutorials/authenticate-with-github_token)).
    If GitHub still refuses the push, choose "Read and write permissions".
 2. **Secrets (optional):** `DATA_GOV_SG_API_KEY`. No other secret is used anywhere.
-3. **Notifications:** your GitHub notification settings for Actions should include failed runs
-   (email or web). Scheduled-run notifications go to the user who created the workflow, which
-   will be you.
-4. **Branch protection (optional):** if you protect `main`, allow the GitHub Actions bot to
-   push, or the update commit will be rejected (the run then fails and notifies you; data stays
-   at its last good version).
+3. **Notifications:** the repository owner's GitHub notification settings for Actions should
+   include failed runs (email or web). Scheduled-run notifications go to the user who created
+   the workflow, which is the repository owner.
+4. **Branch protection (optional):** if `main` is protected, allow the GitHub Actions bot to
+   push, or the update commit will be rejected (the run then fails and sends a notification;
+   data stays at its last good version).
 
 Schedule: `cron: "17 3 2 * *"` is 03:17 UTC (11:17 Singapore time) on the 2nd of every month.
 Scheduled workflows only run on the default branch.
@@ -140,26 +141,29 @@ Scheduled workflows only run on the default branch.
 | Public-app settings (`.streamlit/config.toml`) | `toolbarMode = "viewer"` (no developer menu), `showErrorDetails = "none"` (no tracebacks), XSRF protection on, uploads limited (the app has none), usage statistics off |
 | Visitor privacy | No login, no data stored from visitors, no uploads, no analytics. Estimator inputs stay in the visitor's session only |
 
-## 6. Exact steps to publish and deploy (only after your approval)
+## 6. Steps to publish and deploy
 
-**A. First local commit** (I do this once you approve the file list).
+Each step is carried out only after review. Steps A–C are complete.
 
-**B. Create the GitHub repository** (you, in the browser): github.com → **New repository** →
-`singapore-hdb-intelligence`. Choose **Private** first if you want to check it before it goes
-public. Add no README or licence.
+**A. First local commit.** Done.
 
-**C. Push** (only on your instruction):
+**B. Create the GitHub repository.** Done: `singapore-hdb-intelligence`, **private**, created
+without a README, `.gitignore` or licence (these already exist in the project). GitHub Actions
+were disabled under **Settings → Actions → General** before the first push, so no workflow ran.
+
+**C. Push.** Done:
 ```powershell
-git remote add origin https://github.com/<your-username>/singapore-hdb-intelligence.git
+git remote add origin https://github.com/kushalsrisai1-del/singapore-hdb-intelligence.git
 ```
 ```powershell
 git push -u origin main
 ```
-Then open **Actions** and confirm that CI passes (tests, lint, Bandit, pip-audit).
+When Actions are enabled (**Settings → Actions → General → Allow all actions and reusable
+workflows**), open **Actions** and confirm that CI passes (tests, lint, Bandit, pip-audit).
 
 **D. Optional API key:** request it on data.gov.sg, then add it under **Settings → Secrets and
-variables → Actions → New repository secret** as `DATA_GOV_SG_API_KEY`. Never paste it into
-code or chat.
+variables → Actions → New repository secret** as `DATA_GOV_SG_API_KEY`. Never put it in code
+or commit it.
 
 **E. Update workflow:** check the permissions in section 4, then run it once by hand
 (**Actions → Update HDB data → Run workflow**). Confirm the outcome on the run page and, if it
@@ -168,10 +172,11 @@ reports `updated`, check the new commit.
 **F. Make the repository public** (needed for a public app and free Actions minutes):
 **Settings → General → Danger zone → Change visibility → Public**.
 
-**G. Deploy on Streamlit Community Cloud** (you, signed in with GitHub): share.streamlit.io →
-**Create app** → choose the repository, branch `main`, main file `app/streamlit_app.py` (or
-`app/estimator_app.py` for the lighter fallback). Under Advanced settings choose Python
-**3.12**; no secrets are needed. Deploy, then test all pages and one estimate.
+**G. Deploy on Streamlit Community Cloud** (repository owner, signed in with GitHub):
+share.streamlit.io → **Create app** → choose the repository, branch `main`, main file
+`app/streamlit_app.py` (or `app/estimator_app.py` for the lighter fallback). Under Advanced
+settings choose Python **3.12**; no secrets are needed. Deploy, then test all pages and one
+estimate.
 
 **H. After launch:** add the app URL to the README. After the first monthly update, confirm the
 app shows the new data month (see the redeploy risk above).
