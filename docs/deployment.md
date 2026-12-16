@@ -31,7 +31,7 @@ flowchart LR
 
 | Part | Service | Role |
 |---|---|---|
-| Source of truth | GitHub (public repository, when approved) | Code, docs, processed data, selected model, update log |
+| Source of truth | GitHub (public repository after release) | Code, docs, processed data, selected model, update log |
 | Quality gate | GitHub Actions `ci.yml` | Ruff, full pytest suite, Bandit, pip-audit on every push and pull request |
 | Data refresh | GitHub Actions `update-data.yml` | Monthly; never retrains the model; see [data_updates.md](data_updates.md) |
 | Hosting | Streamlit Community Cloud | Runs `app/streamlit_app.py` from the repository |

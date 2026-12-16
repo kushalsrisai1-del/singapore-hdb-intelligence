@@ -36,6 +36,11 @@ asks:
 |---|---|
 | ![Home](docs/images/home.jpg) | ![Market dashboard](docs/images/market.jpg) |
 
+| Model evaluation | Model explanations |
+|---|---|
+| ![Model evaluation: four models compared on unseen 2026 sales](docs/images/evaluation.jpg) | ![Model explanations: SHAP and permutation importance](docs/images/explanations.jpg) |
+| Four models compared on unseen 2026 sales (Milestone 4 comparison, 9 inputs) | Global SHAP and permutation importance for the selected 8-input model |
+
 ## Results
 
 Model selected on 2025 validation data. Final test **once** on 2026 sales (Jan–Nov) that the
@@ -67,16 +72,29 @@ Key findings from the analysis:
 
 ```mermaid
 flowchart TB
-    G["data.gov.sg\nHDB resale (5 datasets)\nResale Price Index\nURA boundaries"] --> I["Ingest\nretries, rate limits,\nchecksums"]
-    I --> C["Clean + validate\n993k sales, 1990–2026"]
-    C --> P[("Processed Parquet")]
-    P --> E["EDA\nlike-for-like analysis"]
-    P --> M["Models\ntime-based split,\nleakage checks"]
-    M --> S["Selected model\n8-input Gradient Boosting"]
-    S --> X["Exact SHAP\n(custom, verified)"]
-    P & S & X --> A["Streamlit app\n5 pages, no login"]
-    U["GitHub Actions\nmonthly validated data update\nCI: tests, lint, Bandit, pip-audit"] -.-> P
+    subgraph DATA["Data pipeline"]
+        direction LR
+        G["data.gov.sg\nHDB resale (5 datasets)\nprice index · URA areas"] --> I["Ingest\nretries, rate limits,\nchecksums"] --> C["Clean + validate\n993k sales,\n1990–2026"] --> P[("Processed\nParquet")]
+    end
+    subgraph ML["Machine learning"]
+        direction LR
+        M["Models\ntime-based split,\nleakage checks"] --> S["Selected model\n8-input Gradient\nBoosting"] --> X["Exact SHAP\n(custom, verified)"]
+    end
+    subgraph APP["Streamlit app · 5 pages, no login"]
+        direction LR
+        A1["Price\nestimator"] ~~~ A2["Market\ndashboard"] ~~~ A3["Model\nevaluation"] ~~~ A4["Model\nexplanations"]
+    end
+    subgraph GHA["GitHub Actions (automation)"]
+        direction LR
+        CI["CI · every push and pull request\nRuff, pytest, Bandit, pip-audit\nread-only: checks code and tests"] ~~~ U["Monthly data update\nre-runs the data pipeline in staging;\npublishes only if all checks pass;\nnever retrains the model"]
+    end
+    DATA -->|"training data"| ML
+    DATA -->|"sales, trends"| APP
+    ML -->|"model, explanations"| APP
 ```
+
+The Market dashboard and the analysis (EDA) read the processed data directly. CI only reads the
+repository; the monthly update is the only automated job that changes data files.
 
 ## Methodology (summary)
 
