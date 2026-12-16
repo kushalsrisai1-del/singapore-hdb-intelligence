@@ -1,0 +1,73 @@
+{
+  "created_at": "2026-12-16T02:53:24+00:00",
+  "removed_input": "remaining_lease_years",
+  "original_inputs": [
+    "town",
+    "flat_type",
+    "floor_area_sqm",
+    "storey_mid",
+    "remaining_lease_years",
+    "flat_model",
+    "lease_commence_year",
+    "time_index",
+    "rpi_lag1"
+  ],
+  "experimental_inputs": [
+    "town",
+    "flat_type",
+    "floor_area_sqm",
+    "storey_mid",
+    "flat_model",
+    "lease_commence_year",
+    "time_index",
+    "rpi_lag1"
+  ],
+  "settings": {
+    "learning_rate": 0.05,
+    "max_iter": 1500,
+    "max_leaf_nodes": 63
+  },
+  "index_col": null,
+  "training_period": "2017-2024",
+  "validation": "2025",
+  "test_2026_used": false,
+  "original_reproduces_milestone4": true,
+  "validation_2025": {
+    "original": {
+      "rows": 25084,
+      "mae": 28759.61810373669,
+      "rmse": 40725.09976145358,
+      "r2": 0.9601891323949774,
+      "mape_pct": 4.287692208655958,
+      "median_ape_pct": 3.451684767478433,
+      "within_10pct": 92.91181629724127,
+      "mean_error": -11746.549403656247
+    },
+    "experimental": {
+      "rows": 25084,
+      "mae": 27975.75958047252,
+      "rmse": 39620.45731789021,
+      "r2": 0.9623195312548728,
+      "mape_pct": 4.183654766452342,
+      "median_ape_pct": 3.3606892094370955,
+      "within_10pct": 93.29851698293733,
+      "mean_error": -11626.765200331936
+    },
+    "paired_bootstrap_mae_change": {
+      "mae_change": -783.8585232641742,
+      "ci95_low": -884.2775196117578,
+      "ci95_high": -673.1810966149299,
+      "share_of_sales_improved": 0.5301387338542497,
+      "share_of_sales_worse": 0.4698612661457503
+    },
+    "prediction_change_pct": {
+      "median_abs_pct": 0.694090514171275,
+      "p95_abs_pct": 2.5894021167731727,
+      "max_abs_pct": 8.010387806166118
+    }
+  },
+  "years_better": 7,
+  "years_total": 7,
+  "average_mae_change_pct_2019_2025": -2.7319190502173134,
+  "runtime_minutes": 2.2
+}

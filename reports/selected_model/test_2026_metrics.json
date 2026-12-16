@@ -1,0 +1,37 @@
+{
+  "run_at": "2026-12-16T03:22:39+00:00",
+  "test": "2026 Jan-Nov (December partial month excluded)",
+  "rows": 23900,
+  "selected_8_inputs": {
+    "rows": 23900,
+    "mae": 31221.385479166976,
+    "rmse": 45789.25499850857,
+    "r2": 0.9570191670190752,
+    "mape_pct": 4.6720569611141105,
+    "median_ape_pct": 3.551068445404948,
+    "within_10pct": 89.46861924686192,
+    "mean_error": 2483.313866549376
+  },
+  "m4_9_inputs_historical": {
+    "rows": 23900,
+    "mae": 31677.58579310916,
+    "rmse": 46446.96791529487,
+    "r2": 0.9557755531572654,
+    "mape_pct": 4.7307362860785585,
+    "median_ape_pct": 3.6043469933463594,
+    "within_10pct": 89.40167364016737,
+    "mean_error": 2422.4681057298003
+  },
+  "m4_reported_mae_check": 31677.58579310916,
+  "paired_bootstrap_mae_change": {
+    "mae_change": -456.2003139421813,
+    "ci95_low": -560.1093696042059,
+    "ci95_high": -355.7813835267855,
+    "share_of_sales_improved": 0.5184518828451883,
+    "share_of_sales_worse": 0.4815481171548117
+  },
+  "errors_over_20pct": {
+    "m4_9_inputs": 206,
+    "selected_8_inputs": 209
+  }
+}

@@ -1,0 +1,11 @@
+input,columns,baseline_mae,mae_increase,mae_increase_std,pct_increase,kind,label
+Flat type + floor area (size),flat_type+floor_area_sqm,27975.75958047252,125231.6432914598,787.3035700888149,447.6434068974244,group,Flat type + floor area (size)
+Floor area,floor_area_sqm,27975.75958047252,86575.04998003303,197.47239201715962,309.46451956379997,single,Floor area
+Town,town,27975.75958047252,84202.24600702248,614.8466172688211,300.982876853849,single,Town
+Lease start year,lease_commence_year,27975.75958047252,57711.11161628478,461.9134604043423,206.28970394987226,single,Lease start year
+Flat type,flat_type,27975.75958047252,27008.15090180398,163.5455869142606,96.5412603869246,single,Flat type
+Flat model,flat_model,27975.75958047252,16802.46657891583,64.80014372070737,60.060805607738324,single,Flat model
+Storey,storey_mid,27975.75958047252,13726.658428239974,128.22906351651838,49.06625819669031,single,Storey
+Sale date,time_index,27975.75958047252,0.0,0.0,0.0,single,Sale date
+Price index (previous quarter),rpi_lag1,27975.75958047252,0.0,0.0,0.0,single,Price index (previous quarter)
+Sale date + price index (time),time_index+rpi_lag1,27975.75958047252,0.0,0.0,0.0,group,Sale date + price index (time)

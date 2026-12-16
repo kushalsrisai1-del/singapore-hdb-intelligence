@@ -25,6 +25,7 @@ from collections.abc import Callable, Iterable
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 import requests
 
@@ -35,9 +36,20 @@ log = logging.getLogger(__name__)
 
 RETRY_STATUS = {429, 500, 502, 503, 504}
 
+# Optional free data.gov.sg API key (higher rate limits). Read from the environment, e.g. a
+# GitHub Actions secret. Never stored in code or files, and only sent to data.gov.sg hosts.
+API_KEY_ENV = "DATA_GOV_SG_API_KEY"
+API_KEY_HOST_SUFFIX = ".data.gov.sg"
+
 
 class IngestError(RuntimeError):
     """Raised when a dataset cannot be downloaded."""
+
+
+def safe_url(url: str) -> str:
+    """URL without its query string, for logs (download links carry temporary signatures)."""
+    parts = urlsplit(url)
+    return f"{parts.scheme}://{parts.netloc}{parts.path}"
 
 
 class DataGovClient:
@@ -51,9 +63,11 @@ class DataGovClient:
         backoff: float = 10.0,
         timeout: float = 60.0,
         sleep: Callable[[float], None] = time.sleep,
+        api_key: str | None = None,
     ) -> None:
         self.session = session or requests.Session()
         self.session.headers.setdefault("User-Agent", "singapore-hdb-intelligence/0.1")
+        self._api_key = api_key or os.environ.get(API_KEY_ENV) or None
         self.min_interval = min_interval
         self.max_retries = max_retries
         self.backoff = backoff
@@ -69,11 +83,15 @@ class DataGovClient:
 
     def request(self, url: str, stream: bool = False, rate_limited: bool = True):
         """GET a URL, retrying on rate limits, server errors and network errors."""
+        host = urlsplit(url).hostname or ""
+        headers = ({"x-api-key": self._api_key}
+                   if self._api_key and ("." + host).endswith(API_KEY_HOST_SUFFIX) else None)
         for attempt in range(1, self.max_retries + 1):
             if rate_limited:
                 self._wait_turn()
             try:
-                resp = self.session.get(url, timeout=self.timeout, stream=stream)
+                resp = self.session.get(url, timeout=self.timeout, stream=stream,
+                                        headers=headers)
             except (requests.ConnectionError, requests.Timeout) as exc:
                 reason = f"network error: {exc}"
             else:
@@ -83,7 +101,8 @@ class DataGovClient:
                 reason = f"HTTP {resp.status_code}"
                 resp.close()
             if attempt == self.max_retries:
-                raise IngestError(f"Giving up on {url} after {attempt} attempts ({reason})")
+                raise IngestError(f"Giving up on {safe_url(url)} after {attempt} attempts "
+                                  f"({reason})")
             wait = self.backoff * attempt
             log.warning("Attempt %d failed (%s). Retrying in %.0fs.", attempt, reason, wait)
             self._sleep(wait)

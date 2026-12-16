@@ -1,0 +1,50 @@
+{
+  "model": {
+    "name": "Gradient Boosting, 8 inputs (remaining lease removed)",
+    "file": "models/selected/gradient_boosting_8_inputs.joblib",
+    "inputs": [
+      "town",
+      "flat_type",
+      "floor_area_sqm",
+      "storey_mid",
+      "flat_model",
+      "lease_commence_year",
+      "time_index",
+      "rpi_lag1"
+    ]
+  },
+  "benchmark": {
+    "background_size": 100,
+    "rows_explained": 300,
+    "inputs": 8,
+    "combinations": 256,
+    "model_evaluations_per_row": 25600,
+    "seconds_total": 720.3,
+    "seconds_per_row": 2.401
+  },
+  "checks": {
+    "max_additivity_error_log": 1.9539925233402755e-14,
+    "max_diff_vs_model_predict_sgd": 0.0,
+    "baseline_log": 13.122047520026003,
+    "baseline_price": 499842.09624968213,
+    "background": "100 random sales from 2017-2025 (seed 0)",
+    "background_stability": {
+      "rows": 20,
+      "compare": "background 100 (seed 0) vs 300 (seed 1)",
+      "mean_abs_diff_pct_points": 0.8335488263300764,
+      "same_top_input_share": 0.85
+    }
+  },
+  "validation_model_mae": 27975.75958047252,
+  "overlap_info": {
+    "remaining_lease_from_lease_start_and_date": {
+      "r2": 0.9995952158553322,
+      "mae_years": 0.25104797705266607
+    },
+    "flat_type_from_floor_area": {
+      "accuracy_2025": 0.9629245734332642,
+      "majority_class_accuracy_2025": 0.43226758092808165
+    }
+  },
+  "runtime_minutes": 19.2
+}

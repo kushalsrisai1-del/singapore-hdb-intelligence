@@ -5,7 +5,7 @@ from datetime import date
 
 import pandas as pd
 
-from hdb import config, pipeline
+from hdb import config, eda, pipeline
 from tests.conftest import make_raw
 
 
@@ -39,7 +39,7 @@ def test_process_end_to_end(tmp_path):
 
     report = pipeline.process(raw, processed, reports, today=date(2026, 12, 15))
 
-    df = pd.read_parquet(processed / pipeline.RESALE_OUT)
+    df = eda.load_resale(processed)
     assert len(df) == 5
     assert set(df["source_dataset"]) == {d.key for d in config.RESALE_DATASETS}
     assert df["remaining_lease_source"].value_counts().to_dict() == {

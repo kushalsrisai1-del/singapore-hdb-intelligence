@@ -18,6 +18,16 @@ LOGS_DIR = PROJECT_ROOT / "logs"
 
 MANIFEST_PATH = RAW_DIR / "manifest.json"
 
+# Processed resale data is stored in two files. Sales before RESALE_SPLIT_YEAR never change,
+# so regular updates only rewrite the smaller recent file (keeps the Git history small).
+RESALE_SPLIT_YEAR = 2017
+RESALE_HISTORY_FILE = "resale_history.parquet"
+RESALE_RECENT_FILE = "resale_recent.parquet"
+
+# Committed copies used by the deployed app and the automated update job.
+DATA_MANIFEST_PATH = REPORTS_DIR / "data_manifest.json"
+UPDATE_LOG_PATH = REPORTS_DIR / "data_updates.json"
+
 # data.gov.sg API endpoints (public; no API key needed at our request volume)
 API_METADATA_URL = "https://api-production.data.gov.sg/v2/public/api/datasets/{id}/metadata"
 API_INITIATE_URL = "https://api-open.data.gov.sg/v1/public/api/datasets/{id}/initiate-download"

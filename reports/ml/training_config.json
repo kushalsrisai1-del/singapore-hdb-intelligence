@@ -1,0 +1,127 @@
+{
+  "created_at": "2026-12-15T07:14:50+00:00",
+  "quick_mode": false,
+  "splits": {
+    "train": "2017-2024",
+    "validation": "2025",
+    "test": "2026 (Jan-Nov; December partial month excluded)",
+    "final_models_trained_on": "2017-2025"
+  },
+  "rows": {
+    "train": 196982,
+    "validation": 25084,
+    "test": 23900
+  },
+  "target": "log(resale_price); predictions converted back to SGD",
+  "selection_metric": "validation MAE (RMSE as tie-break)",
+  "best_model": "gradient_boosting",
+  "chosen_setups": {
+    "baseline": {
+      "model": "baseline",
+      "features": [
+        "town",
+        "flat_type",
+        "floor_area_sqm",
+        "storey_mid",
+        "remaining_lease_years",
+        "flat_model",
+        "lease_commence_year"
+      ],
+      "index_col": null,
+      "params": {},
+      "label": "baseline"
+    },
+    "linear_regression": {
+      "model": "linear_regression",
+      "features": [
+        "town",
+        "flat_type",
+        "floor_area_sqm",
+        "storey_mid",
+        "remaining_lease_years",
+        "flat_model",
+        "lease_commence_year"
+      ],
+      "index_col": "rpi_lag1",
+      "params": {},
+      "label": "index-adjusted target, lag 1"
+    },
+    "random_forest": {
+      "model": "random_forest",
+      "features": [
+        "town",
+        "flat_type",
+        "floor_area_sqm",
+        "storey_mid",
+        "remaining_lease_years",
+        "flat_model",
+        "lease_commence_year"
+      ],
+      "index_col": "rpi_lag1",
+      "params": {
+        "min_samples_leaf": 2,
+        "max_features": 0.6
+      },
+      "label": "index-adjusted target, lag 1; tuning {\"min_samples_leaf\": 2, \"max_features\": 0.6}"
+    },
+    "gradient_boosting": {
+      "model": "gradient_boosting",
+      "features": [
+        "town",
+        "flat_type",
+        "floor_area_sqm",
+        "storey_mid",
+        "remaining_lease_years",
+        "flat_model",
+        "lease_commence_year",
+        "time_index",
+        "rpi_lag1"
+      ],
+      "index_col": null,
+      "params": {
+        "learning_rate": 0.05,
+        "max_iter": 1500,
+        "max_leaf_nodes": 63
+      },
+      "label": "index lag 1 as input; tuning {\"learning_rate\": 0.05, \"max_iter\": 1500, \"max_leaf_nodes\": 63}"
+    }
+  },
+  "random_state": 42,
+  "data_sources": {
+    "planning_area_boundary_2019": {
+      "sha256": "f23856251b467089f788d0fff72ef5a38e753f21aa69b4352401d7ed50d380cc",
+      "downloaded_at": "2026-12-15T05:09:55+00:00"
+    },
+    "resale_1990_1999": {
+      "sha256": "2e064923f41cc96536db04c978901695aa0191022829895cf4ce177e42afad57",
+      "downloaded_at": "2026-12-15T05:06:02+00:00"
+    },
+    "resale_2000_2012feb": {
+      "sha256": "5f6a72bd7b9120281863beb1fc4c89aa5f4923f00b0f6c52494c4347363f2c36",
+      "downloaded_at": "2026-12-15T05:06:20+00:00"
+    },
+    "resale_2012mar_2014": {
+      "sha256": "6a16e2dc78f70048ec1a522b59a9727581c36e45e02022641c53e755a7657c72",
+      "downloaded_at": "2026-12-15T05:06:37+00:00"
+    },
+    "resale_2015_2016": {
+      "sha256": "4ff7ce4a4f642fb384d2b75a42e75b0477e50005f4aaa9989591a7a92507d185",
+      "downloaded_at": "2026-12-15T05:06:55+00:00"
+    },
+    "resale_2017_onwards": {
+      "sha256": "24409ec0cbba3db2a1d3f379c0fd7924e9f160bb40ddbcc07453a969d32a9534",
+      "downloaded_at": "2026-12-15T05:07:14+00:00"
+    },
+    "resale_price_index": {
+      "sha256": "c5ce350679007db8d2996212994aa01d0d6498ef38871ea13a34e4788cc1789e",
+      "downloaded_at": "2026-12-15T05:07:31+00:00"
+    }
+  },
+  "versions": {
+    "python": "3.12.10",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "scikit-learn": "1.6.1"
+  },
+  "runtime_minutes": 4.6
+}

@@ -1,0 +1,65 @@
+"""Data shared by all app pages, loaded once per server and never copied.
+
+`st.cache_resource` keeps ONE read-only object in memory for every visitor and page.
+(`st.cache_data` would hand each caller its own copy, multiplying memory use.)
+Callers must not modify these DataFrames in place.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import pandas as pd
+import streamlit as st
+
+_SRC = Path(__file__).resolve().parents[1] / "src"
+if str(_SRC) not in sys.path:  # lets a page run on hosting that does not install the package
+    sys.path.insert(0, str(_SRC))
+
+from hdb import config, eda  # noqa: E402
+from hdb import features as F  # noqa: E402
+
+
+@st.cache_resource(show_spinner="Loading resale data…")
+def resale() -> pd.DataFrame:
+    return eda.load_resale()
+
+
+@st.cache_resource(show_spinner="Preparing dashboard data…")
+def resale_complete_months() -> pd.DataFrame:
+    """All sales except the partial month (used by every trend and chart)."""
+    return eda.complete_months(resale())
+
+
+@st.cache_resource(show_spinner=False, max_entries=3, ttl=900)  # bounded worst case
+def resale_filtered(years: tuple[int, int], towns: tuple[str, ...],
+                    flat_types: tuple[str, ...]) -> pd.DataFrame:
+    """Filtered view shared by all visitors using the same filters (no per-visit copy).
+    Without filters it returns the shared table itself."""
+    df = resale_complete_months()
+    lo, hi = int(df["year"].min()), int(df["year"].max())
+    if years[0] <= lo and years[1] >= hi and not towns and not flat_types:
+        return df
+    return eda.filter_data(df, years, list(towns) or None, list(flat_types) or None)
+
+
+@st.cache_resource(show_spinner=False)
+def price_index() -> pd.DataFrame:
+    return eda.load_price_index()
+
+
+@st.cache_resource(show_spinner="Preparing model data…")
+def model_data() -> pd.DataFrame:
+    """2017+ complete months with model inputs (same preparation as training).
+
+    Reads only the recent file (2017 onwards), so the estimator alone does not need the
+    full 1990-2026 table in memory (lighter estimator-only deployment).
+    """
+    recent = pd.read_parquet(config.PROCESSED_DIR / config.RESALE_RECENT_FILE)
+    return F.prepare_model_data(recent, price_index())
+
+
+@st.cache_resource(show_spinner=False)
+def test_2026() -> pd.DataFrame:
+    return F.split(model_data())["test"]

@@ -1,0 +1,6 @@
+feature,label,spearman_with_price
+floor_area_sqm,Floor area,0.7126422284797294
+storey_mid,Storey,0.2772735635519735
+lease_commence_year,Lease start year,0.43737314556865176
+time_index,Sale date,0.020021581103841217
+rpi_lag1,Price index (previous quarter),0.016064126629398625

@@ -366,7 +366,7 @@
     "first_quarter": "1990-Q1",
     "last_quarter": "2026-Q3"
   },
-  "built_at": "2026-12-15T05:15:17+00:00",
+  "built_at": "2026-12-16T06:44:37+00:00",
   "partial_month_rule": "Months on or after 2026-12 (the build month) are flagged as partial, because HDB is still registering transactions for them.",
   "sources": {
     "planning_area_boundary_2019": {

@@ -1,0 +1,310 @@
+[
+  {
+    "example": "Typical 4-room flat in Tampines",
+    "month": "2026-07",
+    "inputs": {
+      "town": "TAMPINES",
+      "flat_type": "4 ROOM",
+      "flat_model": "MODEL A",
+      "floor_area_sqm": 104.0,
+      "storey_mid": 8.0,
+      "lease_commence_year": 1984.0,
+      "time_index": 114.0,
+      "rpi_lag1": 202.8
+    },
+    "storey_range": "07 TO 09",
+    "actual_price": 665000.0,
+    "baseline_price": 499842.09624968213,
+    "predicted_price": 652367.8758704398,
+    "steps": [
+      {
+        "feature": "time_index",
+        "label": "Sale date",
+        "shap_log": 0.23077621028097095,
+        "pct_effect": 25.95773274496991,
+        "dollar_effect": 129747.67549134779
+      },
+      {
+        "feature": "town",
+        "label": "Town",
+        "shap_log": 0.05792262215414465,
+        "pct_effect": 5.963300041904929,
+        "dollar_effect": 37544.32712206198
+      },
+      {
+        "feature": "lease_commence_year",
+        "label": "Lease start year",
+        "shap_log": -0.04866013223300672,
+        "pct_effect": -4.749519962767246,
+        "dollar_effect": -31685.667203929974
+      },
+      {
+        "feature": "floor_area_sqm",
+        "label": "Floor area",
+        "shap_log": 0.02980206607363145,
+        "pct_effect": 3.025059222582649,
+        "dollar_effect": 19222.691386662307
+      },
+      {
+        "feature": "flat_model",
+        "label": "Flat model",
+        "shap_log": -0.012450606706932002,
+        "pct_effect": -1.2373418581675955,
+        "dollar_effect": -8100.519838781911
+      },
+      {
+        "feature": "storey_mid",
+        "label": "Storey",
+        "shap_log": 0.005685118624102717,
+        "pct_effect": 0.5701309578945768,
+        "dollar_effect": 3686.299173529027
+      },
+      {
+        "feature": "rpi_lag1",
+        "label": "Price index (previous quarter)",
+        "shap_log": 0.005371378184252151,
+        "pct_effect": 0.5385829899674732,
+        "dollar_effect": 3502.1730673111742
+      },
+      {
+        "feature": "flat_type",
+        "label": "Flat type",
+        "shap_log": -0.002130267815310796,
+        "pct_effect": -0.2128000405177688,
+        "dollar_effect": -1391.1995774416719
+      }
+    ],
+    "additivity_error_log": 1.7763568394002505e-15
+  },
+  {
+    "example": "High-floor 4-room flat in Queenstown",
+    "month": "2026-03",
+    "inputs": {
+      "town": "QUEENSTOWN",
+      "flat_type": "4 ROOM",
+      "flat_model": "PREMIUM APARTMENT",
+      "floor_area_sqm": 83.0,
+      "storey_mid": 35.0,
+      "lease_commence_year": 2016.0,
+      "time_index": 110.0,
+      "rpi_lag1": 203.6
+    },
+    "storey_range": "34 TO 36",
+    "actual_price": 1175000.0,
+    "baseline_price": 499842.09624968213,
+    "predicted_price": 1093943.0010554476,
+    "steps": [
+      {
+        "feature": "town",
+        "label": "Town",
+        "shap_log": 0.3141551715132209,
+        "pct_effect": 36.91021657202802,
+        "dollar_effect": 184492.8002439224
+      },
+      {
+        "feature": "time_index",
+        "label": "Sale date",
+        "shap_log": 0.19795690837756474,
+        "pct_effect": 21.890986788612743,
+        "dollar_effect": 149807.6617812817
+      },
+      {
+        "feature": "lease_commence_year",
+        "label": "Lease start year",
+        "shap_log": 0.17916198429338992,
+        "pct_effect": 19.621449643499567,
+        "dollar_effect": 163670.86202690587
+      },
+      {
+        "feature": "storey_mid",
+        "label": "Storey",
+        "shap_log": 0.13706734517466032,
+        "pct_effect": 14.690538446307055,
+        "dollar_effect": 146584.16413184616
+      },
+      {
+        "feature": "floor_area_sqm",
+        "label": "Floor area",
+        "shap_log": -0.13213689593526984,
+        "pct_effect": -12.37789642296051,
+        "dollar_effect": -141652.34766805777
+      },
+      {
+        "feature": "flat_model",
+        "label": "Flat model",
+        "shap_log": 0.06716169776478893,
+        "pct_effect": 6.946839484306255,
+        "dollar_effect": 69659.10203463165
+      },
+      {
+        "feature": "flat_type",
+        "label": "Flat type",
+        "shap_log": 0.016156687097976966,
+        "pct_effect": 1.6287912135043436,
+        "dollar_effect": 17467.227643617196
+      },
+      {
+        "feature": "rpi_lag1",
+        "label": "Price index (previous quarter)",
+        "shap_log": 0.0037287408825719126,
+        "pct_effect": 0.37357012853471705,
+        "dollar_effect": 4071.434611627599
+      }
+    ],
+    "additivity_error_log": 8.881784197001252e-15
+  },
+  {
+    "example": "Older 3-room flat with a short remaining lease",
+    "month": "2026-01",
+    "inputs": {
+      "town": "KALLANG/WHAMPOA",
+      "flat_type": "3 ROOM",
+      "flat_model": "IMPROVED",
+      "floor_area_sqm": 65.0,
+      "storey_mid": 2.0,
+      "lease_commence_year": 1974.0,
+      "time_index": 108.0,
+      "rpi_lag1": 203.6
+    },
+    "storey_range": "01 TO 03",
+    "actual_price": 362000.0,
+    "baseline_price": 499842.09624968213,
+    "predicted_price": 382537.38468048006,
+    "steps": [
+      {
+        "feature": "floor_area_sqm",
+        "label": "Floor area",
+        "shap_log": -0.30293904689062434,
+        "pct_effect": -26.1355882345932,
+        "dollar_effect": -130636.67209897592
+      },
+      {
+        "feature": "time_index",
+        "label": "Sale date",
+        "shap_log": 0.21793544101443185,
+        "pct_effect": 24.350678549100515,
+        "dollar_effect": 89904.0260207816
+      },
+      {
+        "feature": "lease_commence_year",
+        "label": "Lease start year",
+        "shap_log": -0.15671121287005896,
+        "pct_effect": -14.504907800648159,
+        "dollar_effect": -66593.40245143702
+      },
+      {
+        "feature": "town",
+        "label": "Town",
+        "shap_log": 0.1550319347339441,
+        "pct_effect": 16.769525054686163,
+        "dollar_effect": 65823.07696607779
+      },
+      {
+        "feature": "flat_type",
+        "label": "Flat type",
+        "shap_log": -0.07686200238076978,
+        "pct_effect": -7.398236698161298,
+        "dollar_effect": -33909.01332456042
+      },
+      {
+        "feature": "flat_model",
+        "label": "Flat model",
+        "shap_log": -0.06601160753736866,
+        "pct_effect": -6.388000181930586,
+        "dollar_effect": -27112.596285945154
+      },
+      {
+        "feature": "storey_mid",
+        "label": "Storey",
+        "shap_log": -0.04859078301980378,
+        "pct_effect": -4.742914187869463,
+        "dollar_effect": -18844.42879341211
+      },
+      {
+        "feature": "rpi_lag1",
+        "label": "Price index (previous quarter)",
+        "shap_log": 0.010681422123695938,
+        "pct_effect": 1.0738672168719043,
+        "dollar_effect": 4064.2983982680016
+      }
+    ],
+    "additivity_error_log": 3.552713678800501e-15
+  },
+  {
+    "example": "New Bedok flat (lease start 2022, beyond training data)",
+    "month": "2026-05",
+    "inputs": {
+      "town": "BEDOK",
+      "flat_type": "4 ROOM",
+      "flat_model": "MODEL A",
+      "floor_area_sqm": 93.0,
+      "storey_mid": 14.0,
+      "lease_commence_year": 2022.0,
+      "time_index": 112.0,
+      "rpi_lag1": 203.4
+    },
+    "storey_range": "13 TO 15",
+    "actual_price": 1090000.0,
+    "baseline_price": 499842.09624968213,
+    "predicted_price": 930218.5502458893,
+    "steps": [
+      {
+        "feature": "time_index",
+        "label": "Sale date",
+        "shap_log": 0.23083091956847213,
+        "pct_effect": 25.964623991289514,
+        "dollar_effect": 129782.12084140943
+      },
+      {
+        "feature": "lease_commence_year",
+        "label": "Lease start year",
+        "shap_log": 0.22420382678918166,
+        "pct_effect": 25.132604720715435,
+        "dollar_effect": 158240.96570740326
+      },
+      {
+        "feature": "town",
+        "label": "Town",
+        "shap_log": 0.12327674426197142,
+        "pct_effect": 13.11974300316756,
+        "dollar_effect": 103365.88719459879
+      },
+      {
+        "feature": "storey_mid",
+        "label": "Storey",
+        "shap_log": 0.0479665735779823,
+        "pct_effect": 4.913558588950329,
+        "dollar_effect": 43791.16078703955
+      },
+      {
+        "feature": "flat_model",
+        "label": "Flat model",
+        "shap_log": -0.006295930433527384,
+        "pct_effect": -0.6276152591921491,
+        "dollar_effect": -5868.342197214952
+      },
+      {
+        "feature": "rpi_lag1",
+        "label": "Price index (previous quarter)",
+        "shap_log": 0.0022364480849663693,
+        "pct_effect": 0.2238950800367956,
+        "dollar_effect": 2080.329842507723
+      },
+      {
+        "feature": "flat_type",
+        "label": "Flat type",
+        "shap_log": -0.0012867618086672117,
+        "pct_effect": -0.1285934285670809,
+        "dollar_effect": -1197.5060094631044
+      },
+      {
+        "feature": "floor_area_sqm",
+        "label": "Floor area",
+        "shap_log": 0.00019549771921848142,
+        "pct_effect": 0.019551683014285004,
+        "dollar_effect": 181.83782992803026
+      }
+    ],
+    "additivity_error_log": 1.7763568394002505e-15
+  }
+]

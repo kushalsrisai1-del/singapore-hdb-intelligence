@@ -11,15 +11,27 @@ __pycache__/
 venv/
 .env
 
-# Data (downloaded or generated; rebuild with the pipeline)
+# Data. Raw downloads and staging files are never committed (rebuild with the pipeline).
+# The processed files ARE committed: the deployed app reads them (no persistent storage on
+# Streamlit Community Cloud) and the monthly update workflow refreshes them.
 data/raw/*
 data/interim/*
 data/processed/*
+!data/processed/resale_history.parquet
+!data/processed/resale_recent.parquet
+!data/processed/resale_price_index.parquet
+!data/processed/planning_areas.geojson
 !data/**/.gitkeep
 
-# Models and logs
+# Models: only the selected production model is committed (needed by the app).
+# Milestone 4 comparison models (incl. the 222 MB random forest) stay local.
 models/*
 !models/.gitkeep
+!models/selected/
+models/selected/*
+!models/selected/gradient_boosting_8_inputs.joblib
+
+# Logs
 logs/
 
 # OS / editors
@@ -27,3 +39,6 @@ logs/
 Thumbs.db
 .vscode/
 .idea/
+
+# Local tool settings
+.claude/

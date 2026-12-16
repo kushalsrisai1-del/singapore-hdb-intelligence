@@ -1,0 +1,65 @@
+{
+  "planning_area_boundary_2019": {
+    "dataset_id": "d_4765db0e87b9c86336792efe8a1f7a66",
+    "downloaded_at": "2026-12-15T05:09:55+00:00",
+    "records": 55,
+    "sha256": "f23856251b467089f788d0fff72ef5a38e753f21aa69b4352401d7ed50d380cc",
+    "source_last_updated": "2025-12-05T10:07:55+08:00",
+    "source_url": "https://data.gov.sg/datasets/d_4765db0e87b9c86336792efe8a1f7a66/view",
+    "title": "Master Plan 2019 Planning Area Boundary (No Sea)"
+  },
+  "resale_1990_1999": {
+    "dataset_id": "d_ebc5ab87086db484f88045b47411ebc5",
+    "downloaded_at": "2026-12-15T05:06:02+00:00",
+    "records": 287196,
+    "sha256": "2e064923f41cc96536db04c978901695aa0191022829895cf4ce177e42afad57",
+    "source_last_updated": "2024-08-28T14:26:27+08:00",
+    "source_url": "https://data.gov.sg/datasets/d_ebc5ab87086db484f88045b47411ebc5/view",
+    "title": "Resale Flat Prices (Based on Approval Date), 1990 - 1999"
+  },
+  "resale_2000_2012feb": {
+    "dataset_id": "d_43f493c6c50d54243cc1eab0df142d6a",
+    "downloaded_at": "2026-12-15T05:06:20+00:00",
+    "records": 369651,
+    "sha256": "5f6a72bd7b9120281863beb1fc4c89aa5f4923f00b0f6c52494c4347363f2c36",
+    "source_last_updated": "2024-08-28T14:06:52+08:00",
+    "source_url": "https://data.gov.sg/datasets/d_43f493c6c50d54243cc1eab0df142d6a/view",
+    "title": "Resale Flat Prices (Based on Approval Date), 2000 - Feb 2012"
+  },
+  "resale_2012mar_2014": {
+    "dataset_id": "d_2d5ff9ea31397b66239f245f57751537",
+    "downloaded_at": "2026-12-15T05:06:37+00:00",
+    "records": 52203,
+    "sha256": "6a16e2dc78f70048ec1a522b59a9727581c36e45e02022641c53e755a7657c72",
+    "source_last_updated": "2024-08-28T13:56:45+08:00",
+    "source_url": "https://data.gov.sg/datasets/d_2d5ff9ea31397b66239f245f57751537/view",
+    "title": "Resale Flat Prices (Based on Registration Date), From Mar 2012 to Dec 2014"
+  },
+  "resale_2015_2016": {
+    "dataset_id": "d_ea9ed51da2787afaf8e51f827c304208",
+    "downloaded_at": "2026-12-15T05:06:55+00:00",
+    "records": 37153,
+    "sha256": "4ff7ce4a4f642fb384d2b75a42e75b0477e50005f4aaa9989591a7a92507d185",
+    "source_last_updated": "2024-08-28T13:41:10+08:00",
+    "source_url": "https://data.gov.sg/datasets/d_ea9ed51da2787afaf8e51f827c304208/view",
+    "title": "Resale Flat Prices (Based on Registration Date), From Jan 2015 to Dec 2016"
+  },
+  "resale_2017_onwards": {
+    "dataset_id": "d_8b84c4ee58e3cfc0ece0d773c8ca6abc",
+    "downloaded_at": "2026-12-15T05:07:14+00:00",
+    "records": 246901,
+    "sha256": "24409ec0cbba3db2a1d3f379c0fd7924e9f160bb40ddbcc07453a969d32a9534",
+    "source_last_updated": "2026-12-15T02:10:20+08:00",
+    "source_url": "https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view",
+    "title": "Resale flat prices based on registration date from Jan-2017 onwards"
+  },
+  "resale_price_index": {
+    "dataset_id": "d_14f63e595975691e7c24a27ae4c07c79",
+    "downloaded_at": "2026-12-15T05:07:31+00:00",
+    "records": 147,
+    "sha256": "c5ce350679007db8d2996212994aa01d0d6498ef38871ea13a34e4788cc1789e",
+    "source_last_updated": "2026-10-27T15:59:35+08:00",
+    "source_url": "https://data.gov.sg/datasets/d_14f63e595975691e7c24a27ae4c07c79/view",
+    "title": "HDB Resale Price Index (1Q2009 = 100), Quarterly"
+  }
+}

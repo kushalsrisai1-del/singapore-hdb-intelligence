@@ -1,0 +1,124 @@
+{
+  "name": "Gradient Boosting, 8 inputs (remaining lease removed)",
+  "selected_on": "2026-12-16",
+  "replaces": "Milestone 4 Gradient Boosting, 9 inputs (models/gradient_boosting.joblib, kept for comparison)",
+  "decision_record": "docs/model_selection.md",
+  "model_file": "models/selected/gradient_boosting_8_inputs.joblib",
+  "input_features": [
+    "town",
+    "flat_type",
+    "floor_area_sqm",
+    "storey_mid",
+    "flat_model",
+    "lease_commence_year",
+    "time_index",
+    "rpi_lag1"
+  ],
+  "encoded_feature_order": [
+    "town",
+    "flat_type",
+    "flat_model",
+    "floor_area_sqm",
+    "storey_mid",
+    "lease_commence_year",
+    "time_index",
+    "rpi_lag1"
+  ],
+  "categorical_inputs": [
+    "town",
+    "flat_type",
+    "flat_model"
+  ],
+  "categories": {
+    "town": [
+      "ANG MO KIO",
+      "BEDOK",
+      "BISHAN",
+      "BUKIT BATOK",
+      "BUKIT MERAH",
+      "BUKIT PANJANG",
+      "BUKIT TIMAH",
+      "CENTRAL AREA",
+      "CHOA CHU KANG",
+      "CLEMENTI",
+      "GEYLANG",
+      "HOUGANG",
+      "JURONG EAST",
+      "JURONG WEST",
+      "KALLANG/WHAMPOA",
+      "MARINE PARADE",
+      "PASIR RIS",
+      "PUNGGOL",
+      "QUEENSTOWN",
+      "SEMBAWANG",
+      "SENGKANG",
+      "SERANGOON",
+      "TAMPINES",
+      "TOA PAYOH",
+      "WOODLANDS",
+      "YISHUN"
+    ],
+    "flat_type": [
+      "1 ROOM",
+      "2 ROOM",
+      "3 ROOM",
+      "4 ROOM",
+      "5 ROOM",
+      "EXECUTIVE",
+      "MULTI-GENERATION"
+    ],
+    "flat_model": [
+      "2-ROOM",
+      "3GEN",
+      "ADJOINED FLAT",
+      "APARTMENT",
+      "DBSS",
+      "IMPROVED",
+      "IMPROVED-MAISONETTE",
+      "MAISONETTE",
+      "MODEL A",
+      "MODEL A-MAISONETTE",
+      "MODEL A2",
+      "MULTI GENERATION",
+      "NEW GENERATION",
+      "PREMIUM APARTMENT",
+      "PREMIUM APARTMENT LOFT",
+      "PREMIUM MAISONETTE",
+      "SIMPLIFIED",
+      "STANDARD",
+      "TERRACE",
+      "TYPE S1",
+      "TYPE S2"
+    ]
+  },
+  "target": "log(resale_price); model.predict returns SGD",
+  "index_col": null,
+  "params": {
+    "learning_rate": 0.05,
+    "max_iter": 1500,
+    "max_leaf_nodes": 63
+  },
+  "training_period": "2017-01 to 2025-12",
+  "training_rows": 222066,
+  "validation_2025_mae_trained_2017_2024": 27975.75958047252,
+  "lease_commence_year_range_in_training": [
+    1966,
+    2021
+  ],
+  "random_state": 42,
+  "versions": {
+    "python": "3.12.10",
+    "scikit-learn": "1.6.1",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5"
+  },
+  "data_sha256": {
+    "planning_area_boundary_2019": "f23856251b467089f788d0fff72ef5a38e753f21aa69b4352401d7ed50d380cc",
+    "resale_1990_1999": "2e064923f41cc96536db04c978901695aa0191022829895cf4ce177e42afad57",
+    "resale_2000_2012feb": "5f6a72bd7b9120281863beb1fc4c89aa5f4923f00b0f6c52494c4347363f2c36",
+    "resale_2012mar_2014": "6a16e2dc78f70048ec1a522b59a9727581c36e45e02022641c53e755a7657c72",
+    "resale_2015_2016": "4ff7ce4a4f642fb384d2b75a42e75b0477e50005f4aaa9989591a7a92507d185",
+    "resale_2017_onwards": "24409ec0cbba3db2a1d3f379c0fd7924e9f160bb40ddbcc07453a969d32a9534",
+    "resale_price_index": "c5ce350679007db8d2996212994aa01d0d6498ef38871ea13a34e4788cc1789e"
+  }
+}

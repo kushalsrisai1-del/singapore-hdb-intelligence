@@ -1,0 +1,10 @@
+variable,target,pearson,spearman,flat_type
+floor_area_sqm,resale_price,0.21755705172191248,0.22400658699052775,3 ROOM
+storey_mid,price_per_sqm,0.4175294687598523,0.2643495743187812,3 ROOM
+remaining_lease_years,price_per_sqm,0.45636222173770025,0.1761292148653402,3 ROOM
+floor_area_sqm,resale_price,-0.06083325298478203,0.0040611258034027355,4 ROOM
+storey_mid,price_per_sqm,0.4766476600672044,0.33495970824483706,4 ROOM
+remaining_lease_years,price_per_sqm,0.34779307923515485,0.3146708615652162,4 ROOM
+floor_area_sqm,resale_price,0.007132825143447444,0.04147466916165838,5 ROOM
+storey_mid,price_per_sqm,0.4117984695046554,0.2922018907069331,5 ROOM
+remaining_lease_years,price_per_sqm,0.21085590875581306,0.1664372916808489,5 ROOM

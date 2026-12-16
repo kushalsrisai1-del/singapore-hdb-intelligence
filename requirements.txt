@@ -3,3 +3,11 @@ numpy==2.5.5
 pandas==3.1.2
 pyarrow==26.0.1
 requests==2.34.2
+# Milestone 3: analysis charts and EDA preview app
+matplotlib==3.11.2
+plotly==7.2.0
+streamlit==1.68.0
+# Milestone 4: models. 1.6.1 chosen deliberately: newer builds were blocked by Windows
+# Smart App Control on the development machine; 1.6.1 loads and passes all tests.
+scikit-learn==1.6.1
+scipy==1.18.1  # required by scikit-learn; version tested with this project

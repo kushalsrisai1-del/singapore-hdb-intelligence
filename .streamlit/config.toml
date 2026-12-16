@@ -1,0 +1,22 @@
+[theme]
+base = "light"
+primaryColor = "#0f766e"
+backgroundColor = "#f8fafc"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#1f2937"
+font = "sans serif"
+
+[server]
+headless = true
+runOnSave = false
+# Defaults kept explicit for a public deployment
+enableXsrfProtection = true
+enableCORS = true
+maxUploadSize = 1           # the app has no file uploads
+
+[client]
+toolbarMode = "viewer"      # visitors see no developer/admin options
+showErrorDetails = "none"   # never show tracebacks or file paths to visitors
+
+[browser]
+gatherUsageStats = false

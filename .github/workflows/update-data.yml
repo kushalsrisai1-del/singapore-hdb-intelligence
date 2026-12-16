@@ -1,0 +1,83 @@
+# Monthly check for new HDB data. Never retrains or replaces the model.
+#
+# Outcomes:
+#   updated   -> data files + committed update log are committed together ("Data update ...")
+#   no_change -> nothing is committed
+#   failed    -> nothing is committed (the previous valid data stays live); the run log is
+#                uploaded as an artifact and the run is marked FAILED, which triggers GitHub's
+#                failed-workflow notification
+name: Update HDB data
+
+on:
+  schedule:
+    - cron: "17 3 2 * *"   # 03:17 UTC on the 2nd of every month (off the busy top of the hour)
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Rebuild even if no source dataset changed"
+        type: boolean
+        default: false
+
+# Least privilege: the job may only change repository contents (to commit refreshed data).
+permissions:
+  contents: write
+
+concurrency:
+  group: data-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e .
+
+      - name: Check for and apply updates (one retry after 15 minutes)
+        id: update
+        env:
+          # Optional free data.gov.sg API key, stored as a repository secret (never in code).
+          DATA_GOV_SG_API_KEY: ${{ secrets.DATA_GOV_SG_API_KEY }}
+          FORCE: ${{ inputs.force && '--force' || '' }}
+        run: |
+          set +e
+          python -m hdb.update $FORCE
+          rc=$?
+          if [ "$rc" -ne 0 ]; then
+            echo "First attempt failed; retrying in 15 minutes."
+            sleep 900
+            python -m hdb.update $FORCE
+            rc=$?
+          fi
+          echo "status=$(cat logs/update_status.txt)" >> "$GITHUB_OUTPUT"
+          exit $rc
+
+      - name: Commit refreshed data (successful updates only)
+        if: steps.update.outputs.status == 'updated'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/processed reports/data_quality.json reports/data_manifest.json \
+                  reports/data_updates.json
+          git commit -m "Data update $(date -u +%Y-%m-%d)"
+          git push
+
+      - name: Upload run log (every run, including failures)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: data-update-run-log-${{ github.run_id }}
+          path: logs/
+          retention-days: 90
+          if-no-files-found: warn

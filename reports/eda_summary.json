@@ -1,0 +1,858 @@
+{
+  "coverage": {
+    "rows": 993104,
+    "rows_excluding_partial_months": 992169,
+    "first_month": "1990-01",
+    "last_month": "2026-12",
+    "partial_months": [
+      "2026-12"
+    ],
+    "last_full_year": 2025
+  },
+  "yearly": {
+    "1990": {
+      "median_price": 52500.0,
+      "median_psm": 702.7,
+      "transactions": 12505,
+      "months": 12
+    },
+    "1991": {
+      "median_price": 57000.0,
+      "median_psm": 728.16,
+      "transactions": 12855,
+      "months": 12
+    },
+    "1992": {
+      "median_price": 64000.0,
+      "median_psm": 806.45,
+      "transactions": 14503,
+      "months": 12
+    },
+    "1993": {
+      "median_price": 103000.0,
+      "median_psm": 1296.3,
+      "transactions": 18116,
+      "months": 12
+    },
+    "1994": {
+      "median_price": 152000.0,
+      "median_psm": 1681.32,
+      "transactions": 26373,
+      "months": 12
+    },
+    "1995": {
+      "median_price": 188000.0,
+      "median_psm": 2106.8,
+      "transactions": 27289,
+      "months": 12
+    },
+    "1996": {
+      "median_price": 248000.0,
+      "median_psm": 2876.71,
+      "transactions": 34919,
+      "months": 12
+    },
+    "1997": {
+      "median_price": 290000.0,
+      "median_psm": 3092.31,
+      "transactions": 31759,
+      "months": 12
+    },
+    "1998": {
+      "median_price": 240000.0,
+      "median_psm": 2543.69,
+      "transactions": 51095,
+      "months": 12
+    },
+    "1999": {
+      "median_price": 236000.0,
+      "median_psm": 2440.68,
+      "transactions": 57782,
+      "months": 12
+    },
+    "2000": {
+      "median_price": 239000.0,
+      "median_psm": 2542.5,
+      "transactions": 34862,
+      "months": 12
+    },
+    "2001": {
+      "median_price": 225000.0,
+      "median_psm": 2351.65,
+      "transactions": 38055,
+      "months": 12
+    },
+    "2002": {
+      "median_price": 215000.0,
+      "median_psm": 2279.28,
+      "transactions": 36098,
+      "months": 12
+    },
+    "2003": {
+      "median_price": 217000.0,
+      "median_psm": 2376.24,
+      "transactions": 29003,
+      "months": 12
+    },
+    "2004": {
+      "median_price": 223500.0,
+      "median_psm": 2476.64,
+      "transactions": 29112,
+      "months": 12
+    },
+    "2005": {
+      "median_price": 225000.0,
+      "median_psm": 2425.74,
+      "transactions": 30045,
+      "months": 12
+    },
+    "2006": {
+      "median_price": 228000.0,
+      "median_psm": 2411.76,
+      "transactions": 27427,
+      "months": 12
+    },
+    "2007": {
+      "median_price": 250000.0,
+      "median_psm": 2575.47,
+      "transactions": 26982,
+      "months": 12
+    },
+    "2008": {
+      "median_price": 305000.0,
+      "median_psm": 3171.88,
+      "transactions": 27262,
+      "months": 12
+    },
+    "2009": {
+      "median_price": 330000.0,
+      "median_psm": 3409.52,
+      "transactions": 30482,
+      "months": 12
+    },
+    "2010": {
+      "median_price": 365944.0,
+      "median_psm": 3846.85,
+      "transactions": 34854,
+      "months": 12
+    },
+    "2011": {
+      "median_price": 410000.0,
+      "median_psm": 4353.85,
+      "transactions": 22281,
+      "months": 12
+    },
+    "2012": {
+      "median_price": 445000.0,
+      "median_psm": 4701.49,
+      "transactions": 23198,
+      "months": 12
+    },
+    "2013": {
+      "median_price": 455000.0,
+      "median_psm": 4887.32,
+      "transactions": 16097,
+      "months": 12
+    },
+    "2014": {
+      "median_price": 420000.0,
+      "median_psm": 4567.57,
+      "transactions": 16096,
+      "months": 12
+    },
+    "2015": {
+      "median_price": 405000.0,
+      "median_psm": 4307.69,
+      "transactions": 17780,
+      "months": 12
+    },
+    "2016": {
+      "median_price": 410000.0,
+      "median_psm": 4298.51,
+      "transactions": 19373,
+      "months": 12
+    },
+    "2017": {
+      "median_price": 410000.0,
+      "median_psm": 4281.88,
+      "transactions": 20509,
+      "months": 12
+    },
+    "2018": {
+      "median_price": 408000.0,
+      "median_psm": 4208.79,
+      "transactions": 21561,
+      "months": 12
+    },
+    "2019": {
+      "median_price": 400000.0,
+      "median_psm": 4175.82,
+      "transactions": 22186,
+      "months": 12
+    },
+    "2020": {
+      "median_price": 425000.0,
+      "median_psm": 4355.81,
+      "transactions": 23333,
+      "months": 12
+    },
+    "2021": {
+      "median_price": 483000.0,
+      "median_psm": 4915.79,
+      "transactions": 29087,
+      "months": 12
+    },
+    "2022": {
+      "median_price": 525000.0,
+      "median_psm": 5373.13,
+      "transactions": 26720,
+      "months": 12
+    },
+    "2023": {
+      "median_price": 550000.0,
+      "median_psm": 5708.8099999999995,
+      "transactions": 25754,
+      "months": 12
+    },
+    "2024": {
+      "median_price": 590000.0,
+      "median_psm": 6097.695,
+      "transactions": 27832,
+      "months": 12
+    },
+    "2025": {
+      "median_price": 628000.0,
+      "median_psm": 6500.0,
+      "transactions": 25084,
+      "months": 12
+    },
+    "2026": {
+      "median_price": 635000.0,
+      "median_psm": 6473.12,
+      "transactions": 23900,
+      "months": 11
+    }
+  },
+  "four_room_median_by_year": {
+    "1990": 80000.0,
+    "1991": 80000.0,
+    "1992": 88000.0,
+    "1993": 135000.0,
+    "1994": 173000.0,
+    "1995": 215000.0,
+    "1996": 293000.0,
+    "1997": 305000.0,
+    "1998": 253000.0,
+    "1999": 242000.0,
+    "2000": 254000.0,
+    "2001": 229000.0,
+    "2002": 218000.0,
+    "2003": 228000.0,
+    "2004": 235000.0,
+    "2005": 230000.0,
+    "2006": 230000.0,
+    "2007": 245000.0,
+    "2008": 300000.0,
+    "2009": 322000.0,
+    "2010": 361000.0,
+    "2011": 408000.0,
+    "2012": 440000.0,
+    "2013": 456000.0,
+    "2014": 424000.0,
+    "2015": 402888.0,
+    "2016": 405000.0,
+    "2017": 408000.0,
+    "2018": 400000.0,
+    "2019": 400000.0,
+    "2020": 420000.0,
+    "2021": 470000.0,
+    "2022": 515000.0,
+    "2023": 550000.0,
+    "2024": 590000.0,
+    "2025": 630000.0,
+    "2026": 628113.0
+  },
+  "rpi_recent_yoy_pct": {
+    "2024-Q4": 9.7,
+    "2025-Q1": 9.4,
+    "2025-Q2": 8.0,
+    "2025-Q3": 5.6,
+    "2025-Q4": 2.9,
+    "2026-Q1": 1.2,
+    "2026-Q2": -0.0,
+    "2026-Q3": -0.6
+  },
+  "recent_quarters": {
+    "2024Q1": {
+      "median_price": 570000.0,
+      "median_psm": 5882.35,
+      "transactions": 6790,
+      "complete": true
+    },
+    "2024Q2": {
+      "median_price": 580000.0,
+      "median_psm": 6013.51,
+      "transactions": 7031,
+      "complete": true
+    },
+    "2024Q3": {
+      "median_price": 600000.0,
+      "median_psm": 6176.47,
+      "transactions": 7831,
+      "complete": true
+    },
+    "2024Q4": {
+      "median_price": 615000.0,
+      "median_psm": 6323.055,
+      "transactions": 6180,
+      "complete": true
+    },
+    "2025Q1": {
+      "median_price": 620000.0,
+      "median_psm": 6423.08,
+      "transactions": 6303,
+      "complete": true
+    },
+    "2025Q2": {
+      "median_price": 630000.0,
+      "median_psm": 6549.3,
+      "transactions": 6823,
+      "complete": true
+    },
+    "2025Q3": {
+      "median_price": 630000.0,
+      "median_psm": 6524.23,
+      "transactions": 6938,
+      "complete": true
+    },
+    "2025Q4": {
+      "median_price": 625000.0,
+      "median_psm": 6494.18,
+      "transactions": 5020,
+      "complete": true
+    },
+    "2026Q1": {
+      "median_price": 630000.0,
+      "median_psm": 6500.0,
+      "transactions": 6041,
+      "complete": true
+    },
+    "2026Q2": {
+      "median_price": 630000.0,
+      "median_psm": 6505.38,
+      "transactions": 6183,
+      "complete": true
+    },
+    "2026Q3": {
+      "median_price": 638000.0,
+      "median_psm": 6438.36,
+      "transactions": 7403,
+      "complete": true
+    },
+    "2026Q4": {
+      "median_price": 648000.0,
+      "median_psm": 6453.9,
+      "transactions": 4273,
+      "complete": false
+    }
+  },
+  "flat_type_mix": {
+    "1990": {
+      "1 ROOM": 0.006,
+      "2 ROOM": 0.026,
+      "3 ROOM": 0.559,
+      "4 ROOM": 0.243,
+      "5 ROOM": 0.131,
+      "EXECUTIVE": 0.035,
+      "MULTI-GENERATION": 0.0
+    },
+    "2000": {
+      "1 ROOM": 0.001,
+      "2 ROOM": 0.008,
+      "3 ROOM": 0.356,
+      "4 ROOM": 0.376,
+      "5 ROOM": 0.185,
+      "EXECUTIVE": 0.073,
+      "MULTI-GENERATION": 0.001
+    },
+    "2010": {
+      "1 ROOM": 0.001,
+      "2 ROOM": 0.01,
+      "3 ROOM": 0.284,
+      "4 ROOM": 0.371,
+      "5 ROOM": 0.25,
+      "EXECUTIVE": 0.084,
+      "MULTI-GENERATION": 0.0
+    },
+    "2017": {
+      "1 ROOM": 0.0,
+      "2 ROOM": 0.011,
+      "3 ROOM": 0.246,
+      "4 ROOM": 0.42,
+      "5 ROOM": 0.244,
+      "EXECUTIVE": 0.079,
+      "MULTI-GENERATION": 0.0
+    },
+    "2025": {
+      "1 ROOM": 0.0,
+      "2 ROOM": 0.033,
+      "3 ROOM": 0.245,
+      "4 ROOM": 0.432,
+      "5 ROOM": 0.23,
+      "EXECUTIVE": 0.059,
+      "MULTI-GENERATION": 0.0
+    }
+  },
+  "flat_type_summary": {
+    "1 ROOM": {
+      "transactions": 5,
+      "median_price": 270000.0,
+      "median_psm": 8709.68,
+      "median_floor_area": 31.0
+    },
+    "2 ROOM": {
+      "transactions": 832,
+      "median_price": 368000.0,
+      "median_psm": 8020.83,
+      "median_floor_area": 47.0
+    },
+    "MULTI-GENERATION": {
+      "transactions": 4,
+      "median_price": 1132500.0,
+      "median_psm": 6738.379999999999,
+      "median_floor_area": 165.5
+    },
+    "4 ROOM": {
+      "transactions": 10843,
+      "median_price": 630000.0,
+      "median_psm": 6634.41,
+      "median_floor_area": 93.0
+    },
+    "3 ROOM": {
+      "transactions": 6149,
+      "median_price": 445000.0,
+      "median_psm": 6440.68,
+      "median_floor_area": 68.0
+    },
+    "EXECUTIVE": {
+      "transactions": 1470,
+      "median_price": 900888.0,
+      "median_psm": 6245.719999999999,
+      "median_floor_area": 146.0
+    },
+    "5 ROOM": {
+      "transactions": 5781,
+      "median_price": 736000.0,
+      "median_psm": 6227.27,
+      "median_floor_area": 116.0
+    }
+  },
+  "towns": {
+    "QUEENSTOWN": {
+      "transactions": 605,
+      "median_price": 815000.0,
+      "median_psm": 9842.11,
+      "median_price_4room": 988000.0,
+      "median_remaining_lease": 80.083
+    },
+    "CENTRAL AREA": {
+      "transactions": 172,
+      "median_price": 611944.0,
+      "median_psm": 8943.630000000001,
+      "median_price_4room": 1245000.0,
+      "median_remaining_lease": 57.333
+    },
+    "BUKIT TIMAH": {
+      "transactions": 54,
+      "median_price": 962944.0,
+      "median_psm": 8866.1,
+      "median_price_4room": 920000.0,
+      "median_remaining_lease": 62.0
+    },
+    "BUKIT MERAH": {
+      "transactions": 933,
+      "median_price": 785000.0,
+      "median_psm": 8720.0,
+      "median_price_4room": 928000.0,
+      "median_remaining_lease": 74.333
+    },
+    "BISHAN": {
+      "transactions": 376,
+      "median_price": 849000.0,
+      "median_psm": 8138.74,
+      "median_price_4room": 795444.0,
+      "median_remaining_lease": 61.7915
+    },
+    "TOA PAYOH": {
+      "transactions": 1063,
+      "median_price": 785000.0,
+      "median_psm": 7826.09,
+      "median_price_4room": 975000.0,
+      "median_remaining_lease": 63.25
+    },
+    "KALLANG/WHAMPOA": {
+      "transactions": 794,
+      "median_price": 709000.0,
+      "median_psm": 7726.38,
+      "median_price_4room": 885000.0,
+      "median_remaining_lease": 60.417
+    },
+    "PUNGGOL": {
+      "transactions": 1538,
+      "median_price": 672000.0,
+      "median_psm": 7391.3,
+      "median_price_4room": 680000.0,
+      "median_remaining_lease": 88.583
+    },
+    "MARINE PARADE": {
+      "transactions": 162,
+      "median_price": 539750.0,
+      "median_psm": 7381.335,
+      "median_price_4room": 660000.0,
+      "median_remaining_lease": 49.083
+    },
+    "SERANGOON": {
+      "transactions": 402,
+      "median_price": 670000.0,
+      "median_psm": 7080.725,
+      "median_price_4room": 660000.0,
+      "median_remaining_lease": 59.833
+    },
+    "SENGKANG": {
+      "transactions": 1905,
+      "median_price": 660888.0,
+      "median_psm": 6903.23,
+      "median_price_4room": 650000.0,
+      "median_remaining_lease": 85.417
+    },
+    "SEMBAWANG": {
+      "transactions": 1191,
+      "median_price": 620000.0,
+      "median_psm": 6796.46,
+      "median_price_4room": 625000.0,
+      "median_remaining_lease": 91.917
+    },
+    "GEYLANG": {
+      "transactions": 639,
+      "median_price": 570000.0,
+      "median_psm": 6694.92,
+      "median_price_4room": 700000.0,
+      "median_remaining_lease": 56.25
+    },
+    "CLEMENTI": {
+      "transactions": 551,
+      "median_price": 590000.0,
+      "median_psm": 6692.31,
+      "median_price_4room": 870000.0,
+      "median_remaining_lease": 54.583
+    },
+    "TAMPINES": {
+      "transactions": 1921,
+      "median_price": 710000.0,
+      "median_psm": 6682.69,
+      "median_price_4room": 668000.0,
+      "median_remaining_lease": 67.583
+    },
+    "HOUGANG": {
+      "transactions": 1313,
+      "median_price": 615000.0,
+      "median_psm": 6582.09,
+      "median_price_4room": 628000.0,
+      "median_remaining_lease": 66.5
+    },
+    "BUKIT BATOK": {
+      "transactions": 1304,
+      "median_price": 600000.0,
+      "median_psm": 6451.61,
+      "median_price_4room": 623500.0,
+      "median_remaining_lease": 77.833
+    },
+    "BEDOK": {
+      "transactions": 1207,
+      "median_price": 548000.0,
+      "median_psm": 6369.86,
+      "median_price_4room": 590000.0,
+      "median_remaining_lease": 54.917
+    },
+    "ANG MO KIO": {
+      "transactions": 971,
+      "median_price": 499000.0,
+      "median_psm": 6280.49,
+      "median_price_4room": 597944.0,
+      "median_remaining_lease": 54.083
+    },
+    "BUKIT PANJANG": {
+      "transactions": 798,
+      "median_price": 610000.0,
+      "median_psm": 6247.219999999999,
+      "median_price_4room": 575000.0,
+      "median_remaining_lease": 75.0415
+    },
+    "YISHUN": {
+      "transactions": 1703,
+      "median_price": 547000.0,
+      "median_psm": 6220.47,
+      "median_price_4room": 570000.0,
+      "median_remaining_lease": 62.25
+    },
+    "PASIR RIS": {
+      "transactions": 634,
+      "median_price": 714000.0,
+      "median_psm": 5971.96,
+      "median_price_4room": 634000.0,
+      "median_remaining_lease": 67.75
+    },
+    "JURONG EAST": {
+      "transactions": 482,
+      "median_price": 524000.0,
+      "median_psm": 5869.005,
+      "median_price_4room": 547444.0,
+      "median_remaining_lease": 58.25
+    },
+    "WOODLANDS": {
+      "transactions": 1748,
+      "median_price": 590000.0,
+      "median_psm": 5724.35,
+      "median_price_4room": 560000.0,
+      "median_remaining_lease": 71.833
+    },
+    "JURONG WEST": {
+      "transactions": 1591,
+      "median_price": 568000.0,
+      "median_psm": 5608.07,
+      "median_price_4room": 545000.0,
+      "median_remaining_lease": 70.833
+    },
+    "CHOA CHU KANG": {
+      "transactions": 1027,
+      "median_price": 592888.0,
+      "median_psm": 5528.85,
+      "median_price_4room": 560000.0,
+      "median_remaining_lease": 72.75
+    }
+  },
+  "town_growth": {
+    "SEMBAWANG": 84.7,
+    "SENGKANG": 63.8,
+    "HOUGANG": 60.7,
+    "PUNGGOL": 60.7,
+    "WOODLANDS": 60.1,
+    "YISHUN": 60.0,
+    "CHOA CHU KANG": 59.9,
+    "BUKIT BATOK": 59.5,
+    "BUKIT PANJANG": 57.3,
+    "PASIR RIS": 56.0,
+    "TOA PAYOH": 55.0,
+    "TAMPINES": 52.4,
+    "QUEENSTOWN": 51.3,
+    "SERANGOON": 49.8,
+    "JURONG WEST": 43.8,
+    "KALLANG/WHAMPOA": 42.6,
+    "BUKIT MERAH": 42.3,
+    "BEDOK": 41.0,
+    "GEYLANG": 40.6,
+    "JURONG EAST": 38.8,
+    "BUKIT TIMAH": 36.9,
+    "BISHAN": 36.1,
+    "ANG MO KIO": 35.6,
+    "CLEMENTI": 28.1,
+    "MARINE PARADE": 21.6,
+    "CENTRAL AREA": 19.2
+  },
+  "storey_premium_pct": {
+    "01 TO 03": -6.2,
+    "04 TO 06": -2.5,
+    "07 TO 09": 0.1,
+    "10 TO 12": 2.0,
+    "13 TO 15": 5.5,
+    "16 TO 18": 7.7,
+    "19 TO 21": 9.8,
+    "22 TO 24": 11.8,
+    "25 TO 27": 19.1,
+    "28 TO 30": 25.7,
+    "31 TO 33": 31.0,
+    "34 TO 36": 30.6,
+    "37 TO 39": 34.2,
+    "40 TO 42": 28.9,
+    "43 TO 45": 23.8,
+    "46 TO 48": 20.7,
+    "49 TO 51": 23.2
+  },
+  "lease": {
+    "<50": {
+      "transactions": 8139,
+      "median_psm": 5441.2,
+      "premium_pct": -7.3
+    },
+    "50-60": {
+      "transactions": 39549,
+      "median_psm": 5384.6,
+      "premium_pct": -4.8
+    },
+    "60-70": {
+      "transactions": 58571,
+      "median_psm": 4822.7,
+      "premium_pct": -3.3
+    },
+    "70-80": {
+      "transactions": 51168,
+      "median_psm": 4966.2,
+      "premium_pct": -2.3
+    },
+    "80-90": {
+      "transactions": 33127,
+      "median_psm": 5892.5,
+      "premium_pct": 4.3
+    },
+    "90+": {
+      "transactions": 55412,
+      "median_psm": 6358.7,
+      "premium_pct": 12.5
+    }
+  },
+  "correlations_all_2017on": {
+    "resale_price": 1.0,
+    "price_per_sqm": 0.665,
+    "floor_area_sqm": 0.601,
+    "storey_mid": 0.247,
+    "remaining_lease_years": 0.32,
+    "lease_commence_year": 0.417,
+    "year": 0.44
+  },
+  "correlations_within_flat_type": [
+    {
+      "variable": "floor_area_sqm",
+      "target": "resale_price",
+      "pearson": 0.218,
+      "spearman": 0.224,
+      "flat_type": "3 ROOM"
+    },
+    {
+      "variable": "storey_mid",
+      "target": "price_per_sqm",
+      "pearson": 0.418,
+      "spearman": 0.264,
+      "flat_type": "3 ROOM"
+    },
+    {
+      "variable": "remaining_lease_years",
+      "target": "price_per_sqm",
+      "pearson": 0.456,
+      "spearman": 0.176,
+      "flat_type": "3 ROOM"
+    },
+    {
+      "variable": "floor_area_sqm",
+      "target": "resale_price",
+      "pearson": -0.061,
+      "spearman": 0.004,
+      "flat_type": "4 ROOM"
+    },
+    {
+      "variable": "storey_mid",
+      "target": "price_per_sqm",
+      "pearson": 0.477,
+      "spearman": 0.335,
+      "flat_type": "4 ROOM"
+    },
+    {
+      "variable": "remaining_lease_years",
+      "target": "price_per_sqm",
+      "pearson": 0.348,
+      "spearman": 0.315,
+      "flat_type": "4 ROOM"
+    },
+    {
+      "variable": "floor_area_sqm",
+      "target": "resale_price",
+      "pearson": 0.007,
+      "spearman": 0.041,
+      "flat_type": "5 ROOM"
+    },
+    {
+      "variable": "storey_mid",
+      "target": "price_per_sqm",
+      "pearson": 0.412,
+      "spearman": 0.292,
+      "flat_type": "5 ROOM"
+    },
+    {
+      "variable": "remaining_lease_years",
+      "target": "price_per_sqm",
+      "pearson": 0.211,
+      "spearman": 0.166,
+      "flat_type": "5 ROOM"
+    }
+  ],
+  "date_basis_boundary": {
+    "avg_monthly_transactions_before": 1652,
+    "avg_monthly_transactions_after": 2181,
+    "median_price_before": 431000.0,
+    "median_price_after": 441400.0
+  },
+  "quality": {
+    "exact_duplicates": 2017,
+    "exact_duplicates_pct": 0.203,
+    "exact_duplicates_by_source": {
+      "resale_1990_1999": 826,
+      "resale_2000_2012feb": 513,
+      "resale_2012mar_2014": 248,
+      "resale_2015_2016": 24,
+      "resale_2017_onwards": 406
+    },
+    "large_flats": [
+      {
+        "month": "1997-08-01",
+        "town": "KALLANG/WHAMPOA",
+        "flat_type": "3 ROOM",
+        "flat_model": "TERRACE",
+        "block": "52",
+        "street_name": "JLN BAHAGIA",
+        "floor_area_sqm": "307.0",
+        "resale_price": "663388.0"
+      },
+      {
+        "month": "2024-07-01",
+        "town": "KALLANG/WHAMPOA",
+        "flat_type": "3 ROOM",
+        "flat_model": "TERRACE",
+        "block": "53",
+        "street_name": "JLN MA'MOR",
+        "floor_area_sqm": "366.7",
+        "resale_price": "1568000.0"
+      }
+    ],
+    "lease_inconsistencies": [
+      {
+        "month": "2025-01-01",
+        "town": "JURONG EAST",
+        "block": "37",
+        "street_name": "TEBAN GDNS RD",
+        "lease_commence_year": "1981",
+        "remaining_lease_years": "40.083",
+        "remaining_lease_estimate_years": "55.5"
+      }
+    ],
+    "sold_before_lease_start": 51,
+    "sold_before_lease_start_years": [
+      1991,
+      1992,
+      1993,
+      1994,
+      1995,
+      1996,
+      2004,
+      2005,
+      2011
+    ],
+    "robust_price_outliers_z5": 941,
+    "robust_price_outliers_z5_pct": 0.095,
+    "robust_price_outliers_by_flat_model_top5": {
+      "TERRACE": 518,
+      "IMPROVED": 128,
+      "STANDARD": 120,
+      "TYPE S1": 59,
+      "MODEL A": 45
+    }
+  }
+}

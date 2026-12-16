@@ -7,10 +7,12 @@ Usage (from the project root, with the virtual environment active):
     python -m hdb.pipeline --force-download # re-download everything
 
 Outputs:
-    data/processed/resale.parquet          all resale transactions, cleaned (1990 onwards)
+    data/processed/resale_history.parquet  cleaned sales before 2017 (static)
+    data/processed/resale_recent.parquet   cleaned sales from 2017 (rewritten by updates)
     data/processed/resale_price_index.parquet
     data/processed/planning_areas.geojson  URA 2019 planning area boundaries
     reports/data_quality.json              validation and coverage report
+    reports/data_manifest.json             source versions and checksums (committed)
 """
 
 from __future__ import annotations
@@ -34,7 +36,6 @@ from hdb.validate import ValidationError, validate_resale
 
 log = logging.getLogger("hdb.pipeline")
 
-RESALE_OUT = "resale.parquet"
 RPI_OUT = "resale_price_index.parquet"
 PLANNING_AREAS_OUT = "planning_areas.geojson"
 QUALITY_REPORT = "data_quality.json"
@@ -83,7 +84,9 @@ def process(
         "last_quarter": f"{rpi['year'].iloc[-1]}-Q{rpi['quarter'].iloc[-1]}",
     }
 
-    _write_parquet(resale, processed_dir / RESALE_OUT)
+    split = resale["year"] < config.RESALE_SPLIT_YEAR
+    _write_parquet(resale[split], processed_dir / config.RESALE_HISTORY_FILE)
+    _write_parquet(resale[~split], processed_dir / config.RESALE_RECENT_FILE)
     _write_parquet(rpi, processed_dir / RPI_OUT)
     geo_src = raw_dir / config.get_dataset("planning_area_boundary_2019").raw_path.name
     if geo_src.exists():
@@ -103,6 +106,8 @@ def process(
         for k, v in manifest.items()
     }
     reports_dir.mkdir(parents=True, exist_ok=True)
+    (reports_dir / config.DATA_MANIFEST_PATH.name).write_text(
+        json.dumps(report["sources"], indent=2, sort_keys=True), encoding="utf-8")
     (reports_dir / QUALITY_REPORT).write_text(
         json.dumps(report, indent=2, default=str), encoding="utf-8"
     )

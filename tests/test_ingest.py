@@ -39,9 +39,11 @@ class FakeSession:
     def __init__(self, responses):
         self.responses = list(responses)
         self.urls = []
+        self.sent_headers = []
         self.headers = {}
 
-    def get(self, url, timeout=None, stream=False):
+    def get(self, url, timeout=None, stream=False, headers=None):
+        self.sent_headers.append(headers)
         self.urls.append(url)
         r = self.responses.pop(0)
         if isinstance(r, Exception):
@@ -140,3 +142,42 @@ def test_download_all_reports_failures(tmp_path):
     with pytest.raises(ingest.IngestError, match="resale_price_index"):
         ingest.download_all([ds], client=client, manifest_path=tmp_path / "m.json",
                             raw_dir=tmp_path)
+
+
+def test_api_key_sent_only_to_data_gov_sg(tmp_path):
+    ds = get_dataset("resale_price_index")
+    ready = FakeResponse(payload={"code": 0, "data": {
+        "status": "DOWNLOAD_SUCCESS",
+        "url": "https://s3.ap-southeast-1.amazonaws.com/bucket/x.csv?X-Amz-Signature=abc"}})
+    session = FakeSession([META, INITIATE, ready, FakeResponse(content=CSV)])
+    client = ingest.DataGovClient(session=session, min_interval=0, backoff=0,
+                                  sleep=lambda s: None, api_key="test-key-123")
+    ingest.download_dataset(ds, client, {}, raw_dir=tmp_path)
+    for url, headers in zip(session.urls, session.sent_headers, strict=True):
+        if "data.gov.sg" in url:
+            assert headers == {"x-api-key": "test-key-123"}
+        else:  # the temporary file link (another host) never receives the key
+            assert headers is None
+
+
+def test_api_key_read_from_environment(monkeypatch):
+    monkeypatch.setenv(ingest.API_KEY_ENV, "env-key")
+    session = FakeSession([META])
+    client = ingest.DataGovClient(session=session, min_interval=0, sleep=lambda s: None)
+    client.metadata("d_x")
+    assert session.sent_headers == [{"x-api-key": "env-key"}]
+
+
+def test_no_api_key_means_no_header(monkeypatch):
+    monkeypatch.delenv(ingest.API_KEY_ENV, raising=False)
+    session = FakeSession([META])
+    ingest.DataGovClient(session=session, min_interval=0, sleep=lambda s: None).metadata("d_x")
+    assert session.sent_headers == [None]
+
+
+def test_errors_do_not_reveal_signed_link_or_key():
+    url = "https://s3.example.com/f.csv?X-Amz-Signature=secret"
+    client = make_client([FakeResponse(status=503)] * 5)
+    with pytest.raises(ingest.IngestError) as err:
+        client.request(url, rate_limited=False)
+    assert "secret" not in str(err.value) and "s3.example.com/f.csv" in str(err.value)
