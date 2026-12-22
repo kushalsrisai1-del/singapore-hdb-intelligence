@@ -43,20 +43,23 @@ CATEGORY_COLUMNS = ["town", "flat_type", "flat_model", "storey_range", "remainin
                     "date_basis", "source_dataset"]
 
 
-def load_resale(processed_dir: Path | None = None) -> pd.DataFrame:
+def load_resale(processed_dir: Path | None = None, columns: list[str] | None = None
+                ) -> pd.DataFrame:
     """All cleaned transactions: the static history file plus the regularly updated file.
 
     The processed data is stored in two parts so that monthly updates only rewrite the
-    smaller recent file (see config.RESALE_SPLIT_YEAR).
+    smaller recent file (see config.RESALE_SPLIT_YEAR). `columns` loads only those columns
+    (saves memory in the web app); the default is every column.
     """
     d = processed_dir or config.PROCESSED_DIR
     paths = [d / config.RESALE_HISTORY_FILE, d / config.RESALE_RECENT_FILE]
     missing = [p for p in paths if not p.exists()]
     if missing:
         raise FileNotFoundError(f"{missing[0]} not found. Run `python -m hdb.pipeline` first.")
-    df = pd.concat([pd.read_parquet(p) for p in paths], ignore_index=True)
+    df = pd.concat([pd.read_parquet(p, columns=columns) for p in paths], ignore_index=True)
     for col in CATEGORY_COLUMNS:  # concat of different category sets gives plain text
-        df[col] = df[col].astype(str).astype("category")
+        if col in df:
+            df[col] = df[col].astype(str).astype("category")
     return df
 
 

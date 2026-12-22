@@ -20,16 +20,23 @@ if str(_SRC) not in sys.path:  # lets a page run on hosting that does not instal
 from hdb import config, eda  # noqa: E402
 from hdb import features as F  # noqa: E402
 
+# The only columns the Market dashboard and Interactive Explorer use. Leaving out the other 11
+# (street name, block, ...) saves memory. A page that needs another column must add it here.
+DASHBOARD_COLUMNS = [
+    "month", "year", "town", "flat_type", "resale_price", "price_per_sqm", "floor_area_sqm",
+    "storey_range", "storey_mid", "remaining_lease_years", "lease_commence_year", "date_basis",
+    "is_partial_month",
+]
+
 
 @st.cache_resource(show_spinner="Loading resale data…")
-def resale() -> pd.DataFrame:
-    return eda.load_resale()
-
-
-@st.cache_resource(show_spinner="Preparing dashboard data…")
 def resale_complete_months() -> pd.DataFrame:
-    """All sales except the partial month (used by every trend and chart)."""
-    return eda.complete_months(resale())
+    """All sales except the partial month (used by every trend and chart).
+
+    Only this version is kept in memory: the table that still includes the partial month is
+    released as soon as this one has been made.
+    """
+    return eda.complete_months(eda.load_resale(columns=DASHBOARD_COLUMNS))
 
 
 @st.cache_resource(show_spinner=False, max_entries=3, ttl=900)  # bounded worst case

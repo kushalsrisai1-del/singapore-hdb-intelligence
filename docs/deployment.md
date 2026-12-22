@@ -70,28 +70,40 @@ nothing.
 | GitHub Actions ([billing](https://docs.github.com/en/billing/managing-billing-for-your-products/managing-billing-for-github-actions/about-billing-for-github-actions), [schedule](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows), [notifications](https://docs.github.com/en/actions/concepts/workflows-and-actions/notifications-for-workflow-runs)) | Standard runners free for **public** repositories (private: $12/month of included compute, then blocked). Schedules can be delayed at busy times. **Scheduled workflows in public repos are disabled after 60 days without repository activity.** Failure notifications for scheduled runs go to the user who created the workflow. | CI about 3–5 min per push; update about 3–5 min per month (up to about 20 min if the retry is used) | If the repository is quiet for 60 days, the monthly update stops. GitHub emails a warning; re-enable it with one click, or run it manually. The data then stays at its last good version |
 | data.gov.sg ([rate limits](https://guide.data.gov.sg/developer-guide/api-overview/api-rate-limits.md), [API keys](https://guide.data.gov.sg/developer-guide/api-overview/how-to-request-an-api-key.md)) | Rate limits enforced since 31 Dec 2025. Without a key, 2 dataset downloads per 10 s; HTTP 429 above that | 7 metadata checks; up to 7 downloads per month, spaced 6 s apart, with retries | Low. Optional: a free key stored as the `DATA_GOV_SG_API_KEY` repository secret |
 
-### Memory under realistic use (measured locally, 16 Dec 2026)
+### Memory under realistic use (measured locally on Windows, 22 Dec 2026)
 
-| Scenario | Memory (peak) |
-|---|---|
-| Full app, before optimisation: 5 simultaneous visitors, each opening all 5 pages | **2.0 GB (2.17 GB)**: about 8 visitors would exceed even the 2.7 GB maximum |
-| **Full app, final**: same 5 visitors, all pages, with estimates | **0.96 GB (1.03 GB)** |
-| **Estimator-only fallback**: 5 visitors, each making an estimate | **0.36 GB (0.40 GB)** |
+All 6 pages, with a fresh server for each run. Scripted visitors stay connected and open each
+page at the same instant, including estimates and different Interactive Explorer filters.
 
-These measurements were taken with the original 5 pages. The Interactive Explorer page was added
-later; it reuses the same shared data and caches only small chart summaries, but its memory use
-has **not yet been re-measured**.
+| Scenario | Before: steady (peak) | Now: steady (peak) |
+|---|---|---|
+| **Full app, 1 visitor** | 0.81 GB (0.96 GB) | **0.51 GB (0.63 GB)** |
+| **Full app, 5 simultaneous visitors** (2 runs) | 1.07 GB (1.39 GB) | **0.65 GB (0.93–1.03 GB)** |
+| **Estimator-only fallback**, 5 visitors | 0.35 GB (0.40 GB) | not affected |
+
+"Before" is the version with two copies of the full sales table in memory. The peak lasts only
+while several visitors load the Market dashboard at the same moment. The Interactive Explorer
+adds almost nothing, because it shares the Market dashboard's table. Different Market dashboard
+filters per visitor were not part of this test.
+
+Earlier browser-based figures (16 Dec 2026, 5 pages, 5 visitors): 2.0 GB (2.17 GB) before the
+first optimisation and 0.96 GB (1.03 GB) after it. The method was different, so they are not
+directly comparable with the table above.
 
 Fixes that made the difference, all with unchanged results:
 - One shared read-only copy of the data for all visitors (`app/shared_data.py`).
-- The partial month removed once, instead of on every chart.
+- The partial month removed once, instead of on every chart, and only that one version of the
+  sales table kept in memory.
+- Only the 13 columns the Market dashboard and Interactive Explorer use are loaded, instead of
+  all 24 (`DASHBOARD_COLUMNS` in `app/shared_data.py`).
 - The trend calculation no longer copies the whole table (proven identical to the original
   method).
 - Filtered views shared, with at most 3 cached filter combinations, expiring after 15 minutes.
 - The estimator reads only the 2017-onwards file.
 
 **Remaining risk:** if Community Cloud gives the app the minimum allowance (about 690 MB),
-the full app could restart under heavy simultaneous use. **Fallback:** deploy
+one visitor fits, but only by about 60 MB, and several visitors loading the Market dashboard at
+the same moment could make the full app restart. Memory use on Linux may also differ. **Fallback:** deploy
 `app/estimator_app.py` as the main file instead. It is the estimator alone, uses about 0.4 GB,
 and runs without installing the project.
 
