@@ -12,6 +12,7 @@ from __future__ import annotations
 import calendar
 from datetime import date
 
+import notices
 import pandas as pd
 import plotly.graph_objects as go
 import shared_data
@@ -25,6 +26,7 @@ from hdb.predict import FlatDetails
 from hdb.selection import load_selected
 
 st.set_page_config(page_title="HDB Resale Price Estimator", page_icon="🏠", layout="wide")
+notices.render_if_standalone()  # the full app has already drawn them
 
 TEAL, RED, BLUE, SLATE = "#0f766e", "#dc2626", "#2563eb", "#64748b"
 

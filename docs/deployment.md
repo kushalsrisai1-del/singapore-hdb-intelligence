@@ -18,7 +18,7 @@ flowchart LR
         E["Actions: monthly data update\n(check → stage → validate → swap)"]
     end
     subgraph sc["Streamlit Community Cloud"]
-        F["Public web app\nHome · Estimator · Market dashboard\nModel evaluation · Explanations"]
+        F["Public web app (6 pages)\nHome · Estimator · Market dashboard\nModel evaluation · Explanations\nInteractive Explorer"]
     end
     V(("Visitors\nno login"))
     A -- "metadata check + download" --> E
@@ -77,6 +77,10 @@ nothing.
 | Full app, before optimisation: 5 simultaneous visitors, each opening all 5 pages | **2.0 GB (2.17 GB)**: about 8 visitors would exceed even the 2.7 GB maximum |
 | **Full app, final**: same 5 visitors, all pages, with estimates | **0.96 GB (1.03 GB)** |
 | **Estimator-only fallback**: 5 visitors, each making an estimate | **0.36 GB (0.40 GB)** |
+
+These measurements were taken with the original 5 pages. The Interactive Explorer page was added
+later; it reuses the same shared data and caches only small chart summaries, but its memory use
+has **not yet been re-measured**.
 
 Fixes that made the difference, all with unchanged results:
 - One shared read-only copy of the data for all visitors (`app/shared_data.py`).
@@ -137,7 +141,7 @@ Scheduled workflows only run on the default branch.
 | Secrets | None needed to run the app. The optional data.gov.sg key is read only from the environment and sent only to `*.data.gov.sg` (tested) |
 | Startup | About 3.4 s locally (imports 1.3 s, data 1.1 s, model and explainer 0.6 s) |
 | Persistent storage | **Not needed.** The app only reads repository files; data updates arrive as commits |
-| Fresh-clone test | Only the files Git would publish (166 files, 25 MB) were copied to a new folder. **154 tests passed and 2 were skipped** (both check the local-only Milestone 4 comparison model; no production feature is skipped). A real server started from that folder, without installing the project, served all 5 pages without errors, and the estimate was $657,631 |
+| Fresh-clone test (22 Dec 2026) | Only the files Git would publish (175 files, 25 MB) were copied to a new folder. **174 tests passed and 2 were skipped** (both check the local-only Milestone 4 comparison model; no production feature is skipped). The tests open all 6 pages of the full app and the estimator-only fallback, without installing the project. An earlier check with a real server from such a copy (16 Dec 2026, before the Interactive Explorer page) served the then 5 pages without errors |
 | Public-app settings (`.streamlit/config.toml`) | `toolbarMode = "viewer"` (no developer menu), `showErrorDetails = "none"` (no tracebacks), XSRF protection on, uploads limited (the app has none), usage statistics off |
 | Visitor privacy | No login, no data stored from visitors, no uploads, no analytics. Estimator inputs stay in the visitor's session only |
 

@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:  # allow running without `pip install -e .`
     sys.path.insert(0, str(ROOT / "src"))
 
+import notices  # noqa: E402
 import pandas as pd  # noqa: E402
 import streamlit as st  # noqa: E402
 
@@ -91,10 +92,9 @@ def home() -> None:
         '<div class="caution">Estimates are statistical summaries of past sales, <b>not</b> '
         "HDB valuations or guaranteed prices. The model knows town-level location only, and is "
         "less reliable for very new flats (lease start after 2021), rare flat types and fast "
-        "market changes. This site does not collect any personal data and has no login.</div>",
+        "market changes. This app does not ask for or store personal data and has no login. The "
+        "hosting and map providers may receive technical details such as your IP address.</div>",
         unsafe_allow_html=True)
-    st.caption("Independent student portfolio project; not affiliated with or endorsed by HDB "
-               "or any government agency.")
 
 
 def build_navigation():
@@ -108,9 +108,13 @@ def build_navigation():
                 url_path="models"),
         st.Page(str(APP_DIR / "xai_app.py"), title="Model explanations", icon="🔍",
                 url_path="explanations"),
+        st.Page(str(APP_DIR / "echarts_app.py"), title="Interactive Explorer", icon="✨",
+                url_path="explorer"),
     ]
     return st.navigation(pages)
 
 
 if True:  # Streamlit executes this file as a script on every rerun
-    build_navigation().run()
+    page = build_navigation()
+    notices.render()  # before the page runs, so st.stop() in a page cannot hide them
+    page.run()

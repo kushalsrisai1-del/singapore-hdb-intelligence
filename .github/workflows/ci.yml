@@ -42,4 +42,9 @@ jobs:
       - name: Bandit (code security scan)
         run: bandit -r src app          # any finding, at any severity, fails the build
       - name: pip-audit (known vulnerabilities in dependencies)
-        run: pip-audit -r requirements-dev.txt   # all pinned runtime + dev dependencies
+        # All pinned runtime + dev dependencies. One exception:
+        # CVE-2026-137940 (pillow 13.0.0, installed by streamlit and matplotlib) has no fixed
+        # release yet. It needs a crafted image processed with Pillow's ImageMath; this app
+        # accepts no images and does not use ImageMath.
+        # REMOVE the --ignore-vuln option once a fixed pillow version is released.
+        run: pip-audit -r requirements-dev.txt --ignore-vuln CVE-2026-137940

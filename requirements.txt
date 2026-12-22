@@ -1,7 +1,9 @@
 # Runtime dependencies. More are added per milestone, only when needed.
 numpy==2.5.5
 pandas==3.1.2
-pyarrow==26.0.1
+# Pinned to 24.0.0: the parquet module of 25.x and 26.x is blocked by Windows Smart App
+# Control on the development machine. 24.0.0 reads all project data and passes all tests.
+pyarrow==24.0.0
 requests==2.34.2
 # Milestone 3: analysis charts and EDA preview app
 matplotlib==3.11.2
@@ -11,3 +13,6 @@ streamlit==1.68.0
 # Control on the development machine. 1.6.1 passes all tests.
 scikit-learn==1.6.1
 scipy==1.18.1  # required by scikit-learn; version tested with this project
+# Interactive Explorer page: Apache ECharts (Apache 2.0) via streamlit-echarts (MIT).
+# 0.7.0 requires streamlit>=1.53; tested with 1.68.0.
+streamlit-echarts==0.7.0
