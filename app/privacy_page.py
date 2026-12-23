@@ -15,9 +15,10 @@ st.title("Privacy Policy")
 st.caption("Last updated: 23 December 2026")
 st.markdown("""
 ### In short
-This app does not ask for your name, contact details or address, and it has no login, adverts or
-analytics of its own. The company that hosts it does use analytics cookies, which this app
-cannot control.
+This app does not ask for your name, contact details or address. It has no login and no adverts,
+and its own code sets no cookies and has no analytics. Streamlit, which provides the hosting and
+the software the app is built with, does use cookies and analytics. This app cannot control
+those.
 
 ### What this app handles
 - **Your selections**, such as a town, flat type or floor area, are sent to the app's server to
@@ -27,26 +28,39 @@ cannot control.
 - **Past sales** shown in the app are official records published on data.gov.sg. They include the
   block and street, but no buyer or seller names.
 
-### Cookies and browser storage set by the app
-| Name | Purpose |
-|---|---|
-| `_streamlit_xsrf` | Essential security cookie, removed when the browser closes |
-| `stActiveTheme…`, `stSidebarSectionsState…` | Browser storage for theme and menu state |
-
 ### The hosting provider
-This app is made to run on Streamlit Community Cloud, which is owned by Snowflake. If its address
-ends in `streamlit.app`, that service delivers every page, so it receives technical details such
-as your IP address.
+This app runs on Streamlit Community Cloud, which is owned by Snowflake. That service delivers
+every page, so it receives technical details such as your IP address.
 
-It also sets its own cookies and loads its own analytics around the app. On 23 December 2026 we
-checked two other public apps on the same service and saw:
-- cookies for sessions and security (`streamlit_session`, `_streamlit_csrf`);
-- a 31-day cookie called `proxy-tracking-id`, whose purpose we could not confirm;
-- analytics or monitoring from Google Analytics (`_ga`, `_gid`), Segment (`ajs_…`), Heap and
-  Datadog (`_dd_s`).
+We checked the live app on 23 December 2026. This is what the hosting provider used:
 
-**This app cannot switch these off**, so it does not offer a "Decline" button that would not
-work. You can block or delete cookies in your browser settings or with a privacy extension. See
+| Name | What it is |
+|---|---|
+| `streamlit_session`, `_streamlit_csrf` | Session and security cookies |
+| `proxy-tracking-id` | A 31-day cookie. We could not confirm its purpose |
+| `_ga`, `_gid` | Google Analytics cookies, loaded with Google Tag Manager |
+| `ajs_anonymous_id` | Segment analytics (cookie and browser storage) |
+| `_dd_s` | Datadog monitoring cookie |
+| Heap | Analytics script |
+| `machineId`, `appSessionId…` | Browser storage used by the hosting page |
+| Streamlit status page | Loaded to show service problems |
+
+### Streamlit's software
+The app is built with Streamlit. In your browser, that software:
+- remembers the display theme and menu state (`stActiveTheme…`, `stSidebarSectionsState…`);
+- sends usage statistics to Streamlit through a service called Fivetran
+  (`webhooks.fivetran.com`), and stores its settings for this (`stMetricsConfig…`). They include
+  a random ID, the address of the page and of the page you came from, and your browser type and
+  language. This app's settings turn these statistics off, but they were still sent on the live
+  app;
+- may set a security cookie, `_streamlit_xsrf`, if the app is run somewhere else. We did not see
+  it on the live app.
+
+### Your choices
+
+**This app cannot switch these cookies and analytics off**, so it does not offer a "Decline"
+button that would not work. You can block or delete cookies in your browser
+settings or with a privacy extension. See
 [Streamlit's privacy page](https://streamlit.io/privacy-policy), which links to Snowflake's
 Privacy Notice.
 

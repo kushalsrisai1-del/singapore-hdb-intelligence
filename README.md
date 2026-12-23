@@ -8,7 +8,8 @@ market. It covers:
 - exact SHAP explanations;
 - a public web app with an explainable price estimator.
 
-> **Live app:** not deployed yet. See [docs/deployment.md](docs/deployment.md).
+> **Live app:** [sg-hdb-intelligence.streamlit.app](https://sg-hdb-intelligence.streamlit.app)
+> (free hosting: it may take a minute to wake up). See [docs/deployment.md](docs/deployment.md).
 
 ![Price estimator](docs/images/estimator.jpg)
 

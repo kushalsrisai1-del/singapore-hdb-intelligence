@@ -67,8 +67,14 @@ def home() -> None:
         [class*="st-key-card_"] a {padding-left: 0; background: transparent !important;}
         [class*="st-key-card_"] a::after {content: ""; position: absolute; inset: 0;
                border-radius: 12px;}
+        [class*="st-key-card_"] a * {white-space: normal !important; overflow: visible;}
+        /* On narrower screens the cards wrap onto more rows instead of squeezing. */
+        [data-testid="stHorizontalBlock"]:has([class*="st-key-card_"]) {flex-wrap: wrap;}
+        [data-testid="stHorizontalBlock"]:has([class*="st-key-card_"]) >
+               [data-testid="stColumn"] {min-width: 210px; flex: 1 1 210px;}
         [class*="st-key-card_"] [data-testid="stMarkdown"] p {color: #475569;
                font-size: 0.9rem; margin: 0;}
+        [class*="st-key-card_"] [data-testid="stMarkdownContainer"] {margin-bottom: 0;}
         .caution {background: #fffbeb; border-left: 4px solid #b45309; padding: 10px 14px;
                   border-radius: 6px; font-size: 0.9rem; line-height: 1.5;}
         </style>

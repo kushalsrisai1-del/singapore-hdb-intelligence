@@ -1,8 +1,9 @@
 # Deployment Architecture and Readiness (Milestone 7)
 
-**Status:** prepared and tested locally, and published to a **private** GitHub repository with
-GitHub Actions disabled. **The app is not deployed.** The remaining steps (enabling Actions,
-making the repository public and deploying) are carried out only after review.
+**Status (23 Dec 2026):** live at
+[sg-hdb-intelligence.streamlit.app](https://sg-hdb-intelligence.streamlit.app), deployed from the
+public GitHub repository. CI runs on every push. The monthly data update workflow is **disabled**
+until it is approved for production use.
 
 ## 1. Architecture (all free)
 
@@ -159,7 +160,7 @@ Scheduled workflows only run on the default branch.
 
 ## 6. Steps to publish and deploy
 
-Each step is carried out only after review. Steps A–C are complete.
+Each step is carried out only after review. All steps are complete except D (optional) and E.
 
 **A. First local commit.** Done.
 
@@ -174,8 +175,8 @@ git remote add origin https://github.com/kushalsrisai1-del/singapore-hdb-intelli
 ```powershell
 git push -u origin main
 ```
-When Actions are enabled (**Settings → Actions → General → Allow all actions and reusable
-workflows**), open **Actions** and confirm that CI passes (tests, lint, Bandit, pip-audit).
+Actions were enabled later (**Settings → Actions → General → Allow all actions and reusable
+workflows**), and CI passes on Linux (tests, lint, Bandit, pip-audit).
 
 **D. Optional API key:** request it on data.gov.sg, then add it under **Settings → Secrets and
 variables → Actions → New repository secret** as `DATA_GOV_SG_API_KEY`. Never put it in code
@@ -185,14 +186,16 @@ or commit it.
 (**Actions → Update HDB data → Run workflow**). Confirm the outcome on the run page and, if it
 reports `updated`, check the new commit.
 
-**F. Make the repository public** (needed for a public app and free Actions minutes):
+**F. Make the repository public.** Done. (Not required for a public app, because Community Cloud
+can also deploy one app from a private repository, but it gives free Actions minutes.)
 **Settings → General → Danger zone → Change visibility → Public**.
 
-**G. Deploy on Streamlit Community Cloud** (repository owner, signed in with GitHub):
+**G. Deploy on Streamlit Community Cloud.** Done (repository owner, signed in with GitHub):
 share.streamlit.io → **Create app** → choose the repository, branch `main`, main file
 `app/streamlit_app.py` (or `app/estimator_app.py` for the lighter fallback). Under Advanced
-settings choose Python **3.12**; no secrets are needed. Deploy, then test all pages and one
+settings choose Python **3.12** (the form suggested 3.14); no secrets are needed. Deploy, then test all pages and one
 estimate.
 
-**H. After launch:** add the app URL to the README. After the first monthly update, confirm the
+**H. After launch:** the app URL is in the README. Every push to `main` updates the live app.
+After the first monthly update, confirm the
 app shows the new data month (see the redeploy risk above).

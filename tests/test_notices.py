@@ -141,7 +141,8 @@ def test_information_pages_state_the_key_facts_and_show_no_email():
     facts = {
         "about_page.py": ["student portfolio project", "not a valuation", "222,066", "3.6%"],
         "privacy_page.py": ["_streamlit_xsrf", "Snowflake", "CARTO", "IP address",
-                            "cannot switch these off", "does not save them",
+                            "webhooks.fivetran.com", "_ga", "_dd_s", "proxy-tracking-id",
+                            "cannot switch these cookies and analytics off", "does not save them",
                             "https://github.com/kushalsrisai1-del"],
         "terms_page.py": ["not official valuations", "not affiliated", "MIT licence",
                           notices.LICENCE_URL],

@@ -20,12 +20,12 @@ LICENCE_URL = "https://data.gov.sg/open-data-licence"
 NON_AFFILIATION = (
     "Independent student project. Not affiliated with or endorsed by HDB or any government "
     "agency. Estimates are not official valuations.")
-# No Accept/Decline: the app sets no non-essential cookies, and it cannot block the hosting
-# provider's, which load outside the app. A "Decline" button would promise something untrue.
+# No Accept/Decline: the app's own code sets no cookies, and it cannot block the hosting
+# provider's. A "Decline" button would promise something untrue.
 COOKIE_NOTICE = (
-    "**Cookies:** this app uses only one essential security cookie. Its hosting provider, "
-    "Streamlit, may also set analytics cookies, which this app cannot switch off. You can block "
-    "them in your browser settings.")
+    "**Cookies:** this app's own code sets no cookies. Its hosting provider, Streamlit, sets "
+    "session and analytics cookies, which this app cannot switch off. You can block them in "
+    "your browser settings.")
 _FULL_APP = "_notices_shown_by_full_app"
 _COOKIES_OK = "_cookie_notice_closed"
 
@@ -55,10 +55,12 @@ def _cookie_notice(privacy_page) -> None:
     if st.session_state.get(_COOKIES_OK):
         return
     with st.container(key="cookie_notice"):
+        # Bottom right, narrow enough to stay clear of the 300 px sidebar on tablet widths, and
+        # above the small Streamlit badge that the hosting shows in that corner.
         st.html("""<style>
-            .st-key-cookie_notice {position: fixed; bottom: 16px; left: 50%;
-                transform: translateX(-50%); width: min(680px, calc(100vw - 24px));
-                z-index: 1000; background: #ffffff; border: 1px solid #0f766e;
+            .st-key-cookie_notice {position: fixed; right: 12px; bottom: 60px;
+                width: min(430px, calc(100vw - 24px)); z-index: 1000;
+                background: #ffffff; border: 1px solid #0f766e;
                 border-radius: 12px; padding: 14px 18px; gap: 0.5rem;
                 box-shadow: 0 6px 24px rgba(15, 23, 42, 0.18);}
             </style>""")
