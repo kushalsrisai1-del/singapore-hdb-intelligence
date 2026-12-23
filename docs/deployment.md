@@ -18,7 +18,7 @@ flowchart LR
         E["Actions: monthly data update\n(check → stage → validate → swap)"]
     end
     subgraph sc["Streamlit Community Cloud"]
-        F["Public web app (6 pages)\nHome · Estimator · Market dashboard\nModel evaluation · Explanations\nInteractive Explorer"]
+        F["Public web app (6 main pages)\nHome · Estimator · Market dashboard\nModel evaluation · Explanations\nInteractive Explorer\nAbout · Privacy · Terms"]
     end
     V(("Visitors\nno login"))
     A -- "metadata check + download" --> E

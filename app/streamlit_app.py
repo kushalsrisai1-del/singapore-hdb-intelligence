@@ -27,7 +27,8 @@ APP_DIR = Path(__file__).resolve().parent
 
 
 def data_freshness() -> dict:
-    """Latest complete month, any partial month, and when the sources were last checked."""
+    """Latest complete month, any partial month, and the most honest date label available:
+    the last source check from the update log, or else the date the data was built."""
     quality = json.loads((config.REPORTS_DIR / "data_quality.json").read_text("utf-8"))
     cov = quality["coverage"]
     partial = cov.get("partial_months", [])
@@ -35,17 +36,19 @@ def data_freshness() -> dict:
     if partial and cov["last_month"] in partial:
         last = pd.Period(cov["last_month"], freq="M") - 1
         complete = str(last)
-    checked = quality.get("built_at")
+    label, when = "Data built on", quality.get("built_at")
     log_path = config.REPORTS_DIR / "data_updates.json"
     if log_path.exists():
         entries = json.loads(log_path.read_text("utf-8")).get("entries", [])
         ok = [e for e in entries if e.get("status") in ("updated", "no_change")]
         if ok:
-            checked = ok[-1]["finished_at"]
-    return {"checked": checked, "last_complete_month": complete, "partial_months": partial}
+            label, when = "Sources last checked", ok[-1]["finished_at"]
+    return {"date_label": label, "date": str(when)[:10],
+            "last_complete_month": complete, "partial_months": partial}
 
 
 def home() -> None:
+    st.set_page_config(page_title="Singapore HDB Intelligence", page_icon="🏢", layout="wide")
     st.markdown(
         """
         <style>
@@ -54,10 +57,18 @@ def home() -> None:
                border-radius: 16px; padding: 30px 32px; margin-bottom: 18px;}
         .hero h1 {color: white !important; font-size: 2.1rem !important; margin: 0 0 6px 0;}
         .hero p {font-size: 1.02rem; opacity: 0.95; margin: 0;}
-        .card {background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
-               padding: 16px 18px; height: 100%;}
-        .card h4 {margin: 0 0 6px 0; font-size: 1.02rem;}
-        .card p {color: #475569; font-size: 0.9rem; margin: 0;}
+        /* Cards: the link's ::after covers the whole card, so all of it is clickable. */
+        [class*="st-key-card_"] {position: relative; background: #fff; gap: 0.3rem;
+               border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 18px;
+               min-height: 128px;}
+        [class*="st-key-card_"]:hover, [class*="st-key-card_"]:focus-within {
+               border-color: #0f766e; box-shadow: 0 2px 10px rgba(15, 118, 110, 0.15);}
+        [class*="st-key-card_"] * {position: static !important;}
+        [class*="st-key-card_"] a {padding-left: 0; background: transparent !important;}
+        [class*="st-key-card_"] a::after {content: ""; position: absolute; inset: 0;
+               border-radius: 12px;}
+        [class*="st-key-card_"] [data-testid="stMarkdown"] p {color: #475569;
+               font-size: 0.9rem; margin: 0;}
         .caution {background: #fffbeb; border-left: 4px solid #b45309; padding: 10px 14px;
                   border-radius: 6px; font-size: 0.9rem; line-height: 1.5;}
         </style>
@@ -68,25 +79,28 @@ def home() -> None:
         "machine-learning model, built on official open data.</p></div>",
         unsafe_allow_html=True)
     cards = [
-        ("🏠 Price estimator", "Enter a flat's details for an estimated price, a likely range "
-                               "and the main reasons behind it."),
-        ("📊 Market dashboard", "Price trends since 1990, towns, flat types and what drives "
-                                "prices, with data-quality notes."),
-        ("📈 Model evaluation", "How accurate the models are, where they struggle, and how "
-                                "they were tested on unseen years."),
-        ("🔍 Model explanations", "Which details the model relies on most, and how each one "
-                                  "moves an estimate (SHAP)."),
+        ("estimator", "Enter a flat's details for an estimated price, a likely range and the main "
+                      "reasons behind it."),
+        ("market", "Price trends since 1990, towns, flat types and what drives prices, with "
+                   "data-quality notes."),
+        ("explorer", "Zoom into price trends, compare towns and flat types on a heatmap, and see "
+                     "towns ranked."),
+        ("models", "How accurate the models are, where they struggle, and how they were tested "
+                   "on unseen years."),
+        ("explanations", "Which details the model relies on most, and how each one moves an "
+                         "estimate (SHAP)."),
     ]
-    cols = st.columns(4)
-    for col, (title, text) in zip(cols, cards, strict=True):
-        col.markdown(f'<div class="card"><h4>{title}</h4><p>{text}</p></div>',
-                     unsafe_allow_html=True)
+    for row in (cards[:3], cards[3:]):
+        for col, (key, text) in zip(st.columns(len(row)), row, strict=True):
+            with col.container(key=f"card_{key}"):
+                st.page_link(PAGES[key], label=f"**{PAGES[key].title}**")
+                st.markdown(text)
     st.write("")
     fresh = data_freshness()
     partial = (f" ({', '.join(fresh['partial_months'])} is still being registered and is "
                "left out of trends)") if fresh["partial_months"] else ""
     st.markdown(f"**Data:** HDB resale transactions up to **{fresh['last_complete_month']}**"
-                f"{partial}. Sources last checked {str(fresh['checked'])[:10]}. Source: "
+                f"{partial}. {fresh['date_label']} {fresh['date']}. Source: "
                 "data.gov.sg, Singapore Open Data Licence v1.0.")
     st.markdown(
         '<div class="caution">Estimates are statistical summaries of past sales, <b>not</b> '
@@ -97,24 +111,32 @@ def home() -> None:
         unsafe_allow_html=True)
 
 
+def _page(filename: str, title: str, icon: str, url_path: str):
+    return st.Page(str(APP_DIR / filename), title=title, icon=icon, url_path=url_path)
+
+
+# Also used by the Home cards and the cookie notice to link to a page.
+PAGES = {
+    "home": st.Page(home, title="Home", icon="🏢", default=True, url_path="home"),
+    "estimator": _page("estimator_app.py", "Price estimator", "🏠", "estimator"),
+    "market": _page("eda_app.py", "Market dashboard", "📊", "market"),
+    "models": _page("ml_app.py", "Model evaluation", "📈", "models"),
+    "explanations": _page("xai_app.py", "Model explanations", "🔍", "explanations"),
+    "explorer": _page("echarts_app.py", "Interactive Explorer", "✨", "explorer"),
+}
+INFORMATION = {
+    "about": _page("about_page.py", "About", "ℹ️", "about"),
+    "privacy": _page("privacy_page.py", "Privacy Policy", "🔒", "privacy"),
+    "terms": _page("terms_page.py", "Terms and Conditions", "📄", "terms"),
+}
+
+
 def build_navigation():
-    pages = [
-        st.Page(home, title="Home", icon="🏢", default=True, url_path="home"),
-        st.Page(str(APP_DIR / "estimator_app.py"), title="Price estimator", icon="🏠",
-                url_path="estimator"),
-        st.Page(str(APP_DIR / "eda_app.py"), title="Market dashboard", icon="📊",
-                url_path="market"),
-        st.Page(str(APP_DIR / "ml_app.py"), title="Model evaluation", icon="📈",
-                url_path="models"),
-        st.Page(str(APP_DIR / "xai_app.py"), title="Model explanations", icon="🔍",
-                url_path="explanations"),
-        st.Page(str(APP_DIR / "echarts_app.py"), title="Interactive Explorer", icon="✨",
-                url_path="explorer"),
-    ]
-    return st.navigation(pages)
+    return st.navigation({"": list(PAGES.values()), "Information": list(INFORMATION.values())})
 
 
 if True:  # Streamlit executes this file as a script on every rerun
     page = build_navigation()
-    notices.render()  # before the page runs, so st.stop() in a page cannot hide them
+    # Before the page runs, so st.stop() in a page cannot hide them
+    notices.render(INFORMATION["privacy"])
     page.run()

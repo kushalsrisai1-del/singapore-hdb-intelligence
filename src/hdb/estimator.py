@@ -99,7 +99,7 @@ def input_warnings(details: FlatDetails, opts: FormOptions) -> list[str]:
             f"This flat's lease started in {details.lease_commence_year}, after the newest flats "
             f"in the training data ({opts.max_lease_in_training}). The model has never seen flats "
             "this new, so the estimate is less reliable and is likely to be too low "
-            "(new Bedok flats in 2026 were under-estimated by about 25%).")
+            "(new Bedok flats sold in 2026 were typically estimated about 16% too low).")
     n = opts.combo_counts.get((details.flat_type, details.flat_model), 0)
     ftype, fmodel = details.flat_type.lower(), display_name(details.flat_model)
     if n == 0:

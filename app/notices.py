@@ -1,4 +1,4 @@
-"""Legal notices shown on every page: non-affiliation and data attribution.
+"""Notices shown on every page: non-affiliation, data attribution and the cookie notice.
 
 `streamlit_app.py` calls `render()` once, before the selected page runs, so `st.stop()` or an
 error inside a page cannot hide them. `estimator_app.py` calls `render_if_standalone()`, which
@@ -14,12 +14,20 @@ from zoneinfo import ZoneInfo
 
 import streamlit as st
 
-MANIFEST = Path(__file__).resolve().parents[1] / "reports" / "data_manifest.json"
+REPORTS = Path(__file__).resolve().parents[1] / "reports"
+MANIFEST = REPORTS / "data_manifest.json"
 LICENCE_URL = "https://data.gov.sg/open-data-licence"
 NON_AFFILIATION = (
     "Independent student project. Not affiliated with or endorsed by HDB or any government "
     "agency. Estimates are not official valuations.")
+# No Accept/Decline: the app sets no non-essential cookies, and it cannot block the hosting
+# provider's, which load outside the app. A "Decline" button would promise something untrue.
+COOKIE_NOTICE = (
+    "**Cookies:** this app uses only one essential security cookie. Its hosting provider, "
+    "Streamlit, may also set analytics cookies, which this app cannot switch off. You can block "
+    "them in your browser settings.")
 _FULL_APP = "_notices_shown_by_full_app"
+_COOKIES_OK = "_cookie_notice_closed"
 
 
 def access_date(manifest: Path | None = None) -> date:
@@ -37,7 +45,32 @@ def attribution(accessed: date) -> str:
         f"[Singapore Open Data Licence version 1.0]({LICENCE_URL}) ({LICENCE_URL}).")
 
 
-def _draw() -> None:
+def _close_cookie_notice() -> None:
+    st.session_state[_COOKIES_OK] = True
+
+
+@st.fragment  # pressing OK redraws only this notice, not the whole page
+def _cookie_notice(privacy_page) -> None:
+    """Shown until OK is pressed; the choice lasts for the visit (nothing extra is stored)."""
+    if st.session_state.get(_COOKIES_OK):
+        return
+    with st.container(key="cookie_notice"):
+        st.html("""<style>
+            .st-key-cookie_notice {position: fixed; bottom: 16px; left: 50%;
+                transform: translateX(-50%); width: min(680px, calc(100vw - 24px));
+                z-index: 1000; background: #ffffff; border: 1px solid #0f766e;
+                border-radius: 12px; padding: 14px 18px; gap: 0.5rem;
+                box-shadow: 0 6px 24px rgba(15, 23, 42, 0.18);}
+            </style>""")
+        st.markdown(COOKIE_NOTICE)
+        with st.container(horizontal=True, vertical_alignment="center"):
+            st.button("OK", key="cookie_ok", type="primary", on_click=_close_cookie_notice)
+            if privacy_page is not None:
+                st.page_link(privacy_page, label="Privacy Policy")
+
+
+def _draw(privacy_page=None) -> None:
+    _cookie_notice(privacy_page)
     with st.container(key="notices"):
         # Drawn first, displayed last: `order` moves the block below the page content.
         # If the selector ever stops matching, the notices simply appear at the top.
@@ -47,10 +80,10 @@ def _draw() -> None:
         st.caption(attribution(access_date()))
 
 
-def render() -> None:
+def render(privacy_page) -> None:
     """For the full app: draw the notices and tell pages they are already shown."""
     st.session_state[_FULL_APP] = True
-    _draw()
+    _draw(privacy_page)
 
 
 def render_if_standalone() -> None:

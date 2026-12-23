@@ -446,8 +446,9 @@ with tabs[4]:
         ### When estimates are less reliable
         **Very new flats.** The training data has no flats with a lease start after 2021.
         Tree-based models cannot extend a pattern beyond what they have seen: for a 2022 flat,
-        the model treats "lease start year" like the newest flats it knows. In 2026, new Bedok
-        blocks (lease start 2022) sold for about $1.0–1.5M and were estimated about 25% too low.
+        the model treats "lease start year" like the newest flats it knows. New Bedok flats
+        (lease start 2022) sold in 2026 were typically estimated about 16% too low, and more
+        than a third were over 20% too low.
 
         **Rare or unusual flats.** Terrace, multi-generation, 1-room and some special flat
         models have only a few sales each year. With few examples, the model cannot learn their

@@ -58,8 +58,8 @@ using Streamlit's `AppTest`):
 
 ## Limitations
 - Estimates are statistical summaries of past sales, **not HDB valuations**.
-- Flats with a lease start after 2021 are likely to be under-estimated (about 25% for new Bedok
-  blocks in 2026).
+- Flats with a lease start after 2021 are likely to be under-estimated (typically about 16%
+  for new Bedok flats sold in 2026; more than a third were over 20% too low).
 - Rare flat types and models have few examples.
 - **Market changes:** the model reacts to turns with a delay. Sale months after the latest data
   (November 2026) are treated like the most recent market.

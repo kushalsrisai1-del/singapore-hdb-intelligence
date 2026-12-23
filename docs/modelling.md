@@ -206,8 +206,9 @@ from the training data, the larger the error, which is drift again.
 - **IMPROVED and STANDARD flat models** (older designs) are over-represented: IMPROVED is 47% of
   large errors but 25% of sales; STANDARD 8.7% vs 2.4%.
 - **Bedok is 3.8× over-represented.** The cause is new blocks on Bedok South Road and Bedok North
-  Drive with lease start 2022. They sold for about $1.0–1.5M and were under-predicted by about
-  25%. **The training data has no flats with a lease start after 2021** (the test data has 2022
+  Drive with lease start 2022. Across all 94 such sales the typical (median) error was about
+  17% too low; the 37 with large errors sold for about $1.1–1.6M and were about 25% too low.
+  **The training data has no flats with a lease start after 2021** (the test data has 2022
   and 2023), so the model has never seen flats this new. Tree models cannot extrapolate to
   unseen values.
 - Other large over-predictions (e.g. a 3-room flat that sold for $300,000 against $455,725

@@ -18,7 +18,7 @@ import streamlit as st
 
 from hdb import config, eda
 
-st.set_page_config(page_title="HDB Intelligence · EDA", page_icon="🏢", layout="wide")
+st.set_page_config(page_title="HDB Intelligence · Market dashboard", page_icon="🏢", layout="wide")
 
 TEAL = "#0f766e"
 AMBER = "#b45309"

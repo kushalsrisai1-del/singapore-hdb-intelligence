@@ -1,6 +1,7 @@
 """The legal notices must appear exactly once on every page, whatever the page does."""
 
 import json
+import re
 import sys
 from datetime import date
 
@@ -19,7 +20,8 @@ PRIVACY = (
     "This app does not ask for or store personal data and has no login. The hosting and map "
     "providers may receive technical details such as your IP address.")
 PAGES = {"estimator": "estimator_app.py", "market": "eda_app.py", "models": "ml_app.py",
-         "explanations": "xai_app.py", "explorer": "echarts_app.py"}
+         "explanations": "xai_app.py", "explorer": "echarts_app.py",
+         "about": "about_page.py", "privacy": "privacy_page.py", "terms": "terms_page.py"}
 
 needs_data = pytest.mark.skipif(
     not (config.PROCESSED_DIR / config.RESALE_RECENT_FILE).exists()
@@ -102,3 +104,53 @@ def test_home_privacy_wording():
     text = " ".join(m.value for m in at.markdown)
     assert PRIVACY in text
     assert "does not collect any personal data" not in text
+
+
+def _cookie_notices(at) -> int:
+    return sum(m.value == notices.COOKIE_NOTICE for m in at.markdown)
+
+
+def test_cookie_notice_shows_until_ok_then_stays_closed_on_other_pages():
+    at = _run("streamlit_app.py")
+    assert _cookie_notices(at) == 1
+    at.switch_page("terms_page.py").run()
+    assert _cookie_notices(at) == 1  # not closed yet: still there on the next page
+    at.button(key="cookie_ok").click().run()
+    assert _cookie_notices(at) == 0
+    at.switch_page("about_page.py").run()
+    assert _cookie_notices(at) == 0
+    _assert_notices_once(at)  # the legal notices are not affected
+
+
+def test_cookie_notice_offers_no_decline_because_the_app_cannot_block_host_cookies():
+    at = _run("streamlit_app.py")
+    assert [b.label for b in at.button] == ["OK"]
+    assert "cannot switch off" in notices.COOKIE_NOTICE
+
+
+@needs_data
+def test_standalone_estimator_shows_cookie_notice():
+    at = _run("estimator_app.py")
+    assert _cookie_notices(at) == 1
+    at.button(key="cookie_ok").click().run()
+    assert not at.exception
+    assert _cookie_notices(at) == 0
+
+
+def test_information_pages_state_the_key_facts_and_show_no_email():
+    facts = {
+        "about_page.py": ["student portfolio project", "not a valuation", "222,066", "3.6%"],
+        "privacy_page.py": ["_streamlit_xsrf", "Snowflake", "CARTO", "IP address",
+                            "cannot switch these off", "does not save them",
+                            "https://github.com/kushalsrisai1-del"],
+        "terms_page.py": ["not official valuations", "not affiliated", "MIT licence",
+                          notices.LICENCE_URL],
+    }
+    at = _run("streamlit_app.py")
+    for page, expected in facts.items():
+        at.switch_page(page).run()
+        assert not at.exception, page
+        text = " ".join(" ".join(m.value for m in at.markdown).split())
+        for fact in expected:
+            assert fact in text, (page, fact)
+        assert not re.search(r"[\w.+-]+@[\w-]+\.\w+", text), page

@@ -17,7 +17,8 @@ import streamlit as st
 
 from hdb import config
 from hdb import evaluate as E
-from hdb.models import MODEL_LABELS
+from hdb import model_results as M
+from hdb.models import MODEL_LABELS as STUDY_LABELS  # Milestone 4 names (Experiments tab)
 
 st.set_page_config(page_title="HDB Intelligence · Model evaluation", page_icon="📈",
                    layout="wide")
@@ -25,11 +26,13 @@ st.set_page_config(page_title="HDB Intelligence · Model evaluation", page_icon=
 ML = config.REPORTS_DIR / "ml"
 TEAL, AMBER, SLATE, RED = "#0f766e", "#b45309", "#64748b", "#dc2626"
 MODEL_COLORS = {"baseline": "#94a3b8", "linear_regression": "#f59e0b",
-                "random_forest": "#5eead4", "gradient_boosting": "#0f766e"}
-MODEL_ORDER = ["baseline", "linear_regression", "random_forest", "gradient_boosting"]
+                "random_forest": "#5eead4", M.EARLIER: "#2a9d8f", M.CURRENT: "#134e4a"}
+MODEL_ORDER = ["baseline", "linear_regression", "random_forest", M.EARLIER, M.CURRENT]
+MODEL_LABELS = {**STUDY_LABELS, M.EARLIER: "Gradient Boosting, 9 inputs (earlier version)",
+                M.CURRENT: "Gradient Boosting, 8 inputs (current)"}
 SGD = {"tickprefix": "$", "tickformat": ",.0f"}
-SHORT = {"baseline": "Baseline", "linear_regression": "Linear", "random_forest": "Random Forest",
-         "gradient_boosting": "Gradient Boosting"}
+SHORT = {"baseline": "Baseline", "linear_regression": "Linear", "random_forest": "Random<br>Forest",
+         M.EARLIER: "Boosting<br>9 inputs", M.CURRENT: "Boosting<br>8 inputs<br>(current)"}
 SPLIT_LABELS = {"validation_2025": "Validation · 2025 (models trained 2017–2024)",
                 "test_2026_jan_nov": "Test · 2026 Jan–Nov (models trained 2017–2025)"}
 
@@ -102,18 +105,18 @@ def load():
     missing = [n for n in needed if not (ML / n).exists()]
     if missing:
         return None
+    saved = M.load_results()  # Milestone 4 models plus the current 8-input model
     return {
-        "cmp": pd.read_csv(ML / "model_comparison.csv"),
+        "cmp": saved["comparison"], "bt": saved["backtest"],
+        "val": saved[M.VALIDATION], "test": saved[M.TEST],
         "exp": pd.read_csv(ML / "validation_experiments.csv"),
-        "bt": pd.read_csv(ML / "backtest_by_year.csv"),
-        "val": pd.read_parquet(ML / "predictions_validation_2025.parquet"),
-        "test": pd.read_parquet(ML / "predictions_test_2026.parquet"),
-        "share_model": pd.read_csv(ML / "test_errors_large_error_share_flat_model.csv",
-                                   index_col=0),
-        "share_town": pd.read_csv(ML / "test_errors_large_error_share_town.csv", index_col=0),
-        "large": pd.read_csv(ML / "test_errors_large_errors.csv"),
         "cfg": json.loads((ML / "training_config.json").read_text("utf-8")),
     }
+
+
+@st.cache_data(max_entries=5)
+def largest(model_key: str) -> dict[str, pd.DataFrame]:
+    return M.largest_errors(R["test"], model_key)
 
 
 R = load()
@@ -122,19 +125,20 @@ if R is None:
     st.stop()
 
 cfg, cmp_df = R["cfg"], R["cmp"]
-best = cfg["best_model"]
+best = M.CURRENT
 models_present = [m for m in MODEL_ORDER if m in cmp_df["model"].unique()]
 
 with st.sidebar:
     st.markdown("### 📈 Model evaluation")
-    st.caption("Model comparison (Milestone 4 study)")
+    st.caption("How accurate the models are on sales they never saw")
     split = st.radio("Evaluation data", list(SPLIT_LABELS), format_func=SPLIT_LABELS.get,
                      index=1, key="split")
     model = st.selectbox("Model for detail charts", models_present,
                          index=models_present.index(best), format_func=MODEL_LABELS.get,
                          key="model")
     st.divider()
-    st.caption(f"**Best on validation:** {MODEL_LABELS[best]}")
+    st.caption(f"**Used by the Price estimator:** {MODEL_LABELS[best]}. It also had the lowest "
+               "2025 validation error.")
     st.caption(f"**Rows:** train {cfg['rows']['train']:,} · validation "
                f"{cfg['rows']['validation']:,} · test {cfg['rows']['test']:,}")
     st.caption("Predictions are estimates from past sales, **not** valuations or guaranteed "
@@ -147,14 +151,14 @@ pred_df["pct_error"] = pred_df["error"] / pred_df["resale_price"] * 100
 
 st.markdown('<h1>HDB Price Models: Evaluation <span class="badge">UNSEEN-YEAR TESTS</span></h1>',
             unsafe_allow_html=True)
-st.markdown('<div class="subtitle">Four models predicting HDB resale prices, tested on sales '
+st.markdown('<div class="subtitle">Five models predicting HDB resale prices, tested on sales '
             "they never saw during training.</div>", unsafe_allow_html=True)
-st.markdown('<span class="chip">⚠ Test year 2026 is partial: Jan–Nov only (December still being '
-            'registered)</span><span class="chip">⚠ Nominal SGD</span>'
+st.markdown('<span class="chip">⚠ The 2026 test covers complete months only: Jan–Nov (December '
+            'was still being registered)</span><span class="chip">⚠ Nominal SGD</span>'
             '<span class="chip">⚠ Town-level location only</span>', unsafe_allow_html=True)
-st.info("This page shows the Milestone 4 model comparison (9 inputs). The price estimator uses "
-        "the later **8-input** Gradient Boosting model (remaining lease removed): 2026 test MAE "
-        "\\$31,221 vs \\$31,678 here. See docs/model_selection.md.")
+st.info("The **current model** is Gradient Boosting with **8 inputs**, the one the Price "
+        "estimator uses. The earlier 9-input version is kept for comparison; removing remaining "
+        "lease made the model slightly more accurate. Each version was tested once on 2026 sales.")
 
 tabs = st.tabs(["Model comparison", "Actual vs predicted", "Prediction errors", "By town",
                 "By flat type", "Across years", "Experiments", "How it works"])
@@ -166,13 +170,13 @@ with tabs[0]:
     b = sub.loc["baseline"]
     top = sub.loc[best]
     c1, c2, c3, c4 = st.columns(4)
-    kpi(c1, "Best model · MAE", money(top["mae"]),
+    kpi(c1, "Current model · MAE", money(top["mae"]),
         f"{(1 - top['mae'] / b['mae']) * 100:.0f}% lower than baseline ({money(b['mae'])})")
     kpi(c2, "RMSE", money(top["rmse"]), f"baseline {money(b['rmse'])}")
     kpi(c3, "R²", f"{top['r2']:.3f}", f"baseline {b['r2']:.3f}")
     kpi(c4, "Within ±10%", f"{top['within_10pct']:.0f}%",
         f"median error {top['median_ape_pct']:.1f}% of price")
-    st.caption(f"{MODEL_LABELS[best]} on {SPLIT_LABELS[split].lower()}.")
+    st.caption(f"{MODEL_LABELS[best]} · {SPLIT_LABELS[split]}.")
 
     st.markdown("### All models")
     long = sub.reset_index().melt(id_vars="model", value_vars=["mae", "rmse"],
@@ -270,10 +274,12 @@ with tabs[2]:
     explain("If the market moves after training ends, errors and bias grow month by month. "
             "This is called <b>drift</b>. Watch whether the bias line moves away from 0.")
 
-    st.markdown("### Largest errors (test 2026, best model)")
+    st.markdown("### Largest errors (2026 test)")
+    st.caption(f"{MODEL_LABELS[model]} · complete months only, Jan–Nov 2026")
+    worst = largest(model)
     a, b = st.columns(2)
     with a:
-        sm = R["share_model"].reset_index(names="flat_model").head(8)
+        sm = worst["share_flat_model"].reset_index(names="flat_model").head(8)
         fig = px.bar(sm, x="flat_model", y=["share_of_large_errors_pct", "share_of_all_rows_pct"],
                      barmode="group", color_discrete_sequence=[RED, "#cbd5e1"],
                      labels={"value": "% of rows", "flat_model": "", "variable": ""})
@@ -282,7 +288,7 @@ with tabs[2]:
                                                     "share_of_all_rows_pct": "All sales"}[t.name]))
         show(fig, 360, title="Flat models: share of large errors vs all sales")
     with b:
-        stown = R["share_town"].reset_index(names="town").head(8)
+        stown = worst["share_town"].reset_index(names="town").head(8)
         fig = px.bar(stown, x="town", y=["share_of_large_errors_pct", "share_of_all_rows_pct"],
                      barmode="group", color_discrete_sequence=[RED, "#cbd5e1"],
                      labels={"value": "% of rows", "town": "", "variable": ""})
@@ -292,7 +298,7 @@ with tabs[2]:
         show(fig, 360, title="Towns: share of large errors vs all sales")
     explain("A red bar much taller than the grey bar means that group is <b>over-represented</b> "
             "among large errors: the model struggles there.")
-    big = R["large"]
+    big = worst["large"]
     st.caption(f"{len(big):,} test sales ({len(big) / cfg['rows']['test'] * 100:.1f}%) were "
                "off by more than 20%. The 15 largest:")
     st.dataframe(big.head(15)[["month", "town", "flat_type", "flat_model", "floor_area_sqm",
@@ -357,24 +363,29 @@ with tabs[4]:
 
 with tabs[5]:
     bt = R["bt"].copy()
+    bt["order"] = bt["model"].map(MODEL_ORDER[::-1].index)  # current model first
+    bt = bt.sort_values(["order", "test_year"])
     bt["model_label"] = bt["model"].map(MODEL_LABELS)
+    bt["short"] = bt["model"].map(SHORT).str.replace("<br>", " ")  # long names hide the title
+    line_colors = {SHORT[k].replace("<br>", " "): v for k, v in MODEL_COLORS.items()}
     a, b = st.columns(2)
     with a:
-        fig = px.line(bt, x="test_year", y="mae", color="model_label", markers=True,
-                      color_discrete_sequence=[TEAL, "#94a3b8"],
+        fig = px.line(bt, x="test_year", y="mae", color="short", markers=True,
+                      color_discrete_map=line_colors,
                       labels={"test_year": "Year predicted", "mae": "MAE (SGD)",
-                              "model_label": ""})
+                              "short": ""})
         fig.update_yaxes(**SGD)
         show(fig, 380, title="MAE by year")
     with b:
-        fig = px.line(bt, x="test_year", y="median_ape_pct", color="model_label", markers=True,
-                      color_discrete_sequence=[TEAL, "#94a3b8"],
+        fig = px.line(bt, x="test_year", y="median_ape_pct", color="short", markers=True,
+                      color_discrete_map=line_colors,
                       labels={"test_year": "Year predicted", "median_ape_pct": "Median error %",
-                              "model_label": ""})
+                              "short": ""})
         fig.update_yaxes(ticksuffix="%")
         show(fig, 380, title="Median % error by year")
     explain("<b>Backtest:</b> for each year, the model is trained only on earlier years and then "
-            "predicts that year, as if we had been using it in real time. 2026 covers Jan–Nov. "
+            "predicts that year, as if we had been using it in real time. 2026 covers complete "
+            "months only (Jan–Nov). "
             "Years when prices moved fast (2021–2024) are harder because the future market "
             "level differs from the past.")
     st.dataframe(bt[["test_year", "model_label", "train_years", "rows", "mae", "rmse", "r2",
@@ -391,6 +402,9 @@ with tabs[5]:
 
 with tabs[6]:
     exp = R["exp"]
+    note("<b>Earlier study (Milestone 4, 9 inputs).</b> These experiments chose the inputs and "
+         "settings of the 9-input model. The later test that led to the current 8-input model is "
+         "in docs/experiment_remaining_lease.md.")
     st.markdown("### Which inputs help? (Gradient Boosting, validation 2025)")
     fe = exp[exp["experiment"] == "features"].copy()
     fig = px.bar(fe, x="mae", y="setup", orientation="h", color_discrete_sequence=[TEAL],
@@ -403,9 +417,9 @@ with tabs[6]:
 
     st.markdown("### Does the lagged price index help?")
     pi = exp[exp["experiment"] == "price_index"].copy()
-    pi["model_label"] = pi["model"].map(MODEL_LABELS)
+    pi["model_label"] = pi["model"].map(STUDY_LABELS)
     fig = px.bar(pi, x="setup", y="mae", color="model_label", barmode="group",
-                 color_discrete_map={MODEL_LABELS[k]: v for k, v in MODEL_COLORS.items()},
+                 color_discrete_map={STUDY_LABELS[k]: MODEL_COLORS[k] for k in STUDY_LABELS},
                  labels={"setup": "", "mae": "Validation MAE (SGD)", "model_label": ""})
     fig.update_yaxes(**SGD)
     show(fig, 420)
@@ -429,14 +443,17 @@ with tabs[7]:
             """
             ### How the models were built
             - **Training data:** 2017–2024 sales. **Validation:** 2025, used to choose inputs,
-              settings and the best model. **Test:** Jan–Nov 2026, used once at the end.
+              settings and the best model. **Test:** Jan–Nov 2026 (complete months only), used
+              once for each version.
             - **Time-based split:** we always predict the future from the past, like real use.
               A random split would let the model "peek" at future prices.
             - **Final models** are retrained on 2017–2025 before the 2026 test.
             - **Target:** the model learns the logarithm of price, so errors act like
               percentages, then converts back to dollars.
             - **Models:** baseline (median of same town and flat type, last 12 months),
-              Linear Regression, Random Forest, Gradient Boosting.
+              Linear Regression, Random Forest, Gradient Boosting. The current version of
+              Gradient Boosting leaves out remaining lease, which repeats the lease start year
+              and sale date.
             """)
     with b:
         st.markdown(
@@ -454,8 +471,8 @@ with tabs[7]:
             - Rare flat types (terrace, multi-generation, 1-room) have few examples.
             - **Very new flats** may get less accurate predictions. The training data has no
               flats with a lease start after 2021, so the model has never seen newer ones.
-              Example: new Bedok blocks (lease start 2022) sold in 2026 for about
-              $1.0–1.5M and were predicted about 25% too low.
+              Example: new Bedok flats (lease start 2022) sold in 2026 were typically
+              estimated about 16% too low, and more than a third were over 20% too low.
             - The price index is used from the previous quarter. In the first ~3 weeks of a
               quarter HDB has only published a flash estimate of it; the data holds final
               figures.

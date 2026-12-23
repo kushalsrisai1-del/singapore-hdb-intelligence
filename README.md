@@ -25,14 +25,15 @@ asks:
 
 ## What it does
 
-Six pages, opened from the sidebar menu, no login:
+Six main pages, opened from the sidebar menu, no login (plus About, Privacy Policy and Terms
+and Conditions):
 
 | Page | Contents |
 |---|---|
 | **Home** | What the project does, short descriptions of the main pages, and data freshness (latest complete month) |
 | **Price estimator** | Enter town, flat type, flat model, floor area, storey, lease start year and sale month. You get an estimate, a likely range, the main reasons (exact SHAP), warnings for unusual flats, and recent similar real sales |
 | **Market dashboard** | Price trends 1990–2026, town map and rankings, flat types, price drivers with like-for-like comparisons, and data-quality notes |
-| **Model evaluation** | Milestone 4 comparison (9 inputs): Baseline vs Linear Regression vs Random Forest vs Gradient Boosting; errors by town, flat type and year. The estimator uses the later, selected 8-input model (see [Results](#results)) |
+| **Model evaluation** | The current 8-input model compared with its earlier 9-input version, Random Forest, Linear Regression and a simple baseline; errors by town, flat type and year |
 | **Model explanations** | For the selected 8-input model: global importance (SHAP and permutation), SHAP summary, step-by-step explanation of any 2026 sale |
 | **Interactive Explorer** | Apache ECharts views: zoomable price trend, town × flat type price-per-sqm heatmap and town ranking ([details](docs/echarts_page.md)) |
 
@@ -42,8 +43,8 @@ Six pages, opened from the sidebar menu, no login:
 
 | Model evaluation | Model explanations |
 |---|---|
-| ![Model evaluation: four models compared on unseen 2026 sales](docs/images/evaluation.jpg) | ![Model explanations: SHAP and permutation importance](docs/images/explanations.jpg) |
-| Four models compared on unseen 2026 sales (Milestone 4 comparison, 9 inputs) | Global SHAP and permutation importance for the selected 8-input model |
+| ![Model evaluation: five models compared on unseen 2026 sales](docs/images/evaluation.jpg) | ![Model explanations: SHAP and permutation importance](docs/images/explanations.jpg) |
+| The current 8-input model and four others on unseen 2026 sales (complete months, Jan–Nov) | Global SHAP and permutation importance for the selected 8-input model |
 
 ## Results
 
@@ -84,7 +85,7 @@ flowchart TB
         direction LR
         M["Models\ntime-based split,\nleakage checks"] --> S["Selected model\n8-input Gradient\nBoosting"] --> X["Exact SHAP\n(custom, verified)"]
     end
-    subgraph APP["Streamlit app · 6 pages including Home, no login"]
+    subgraph APP["Streamlit app · 6 main pages including Home, no login"]
         direction LR
         A0["Home"] ~~~ A1["Price\nestimator"] ~~~ A2["Market\ndashboard"] ~~~ A3["Model\nevaluation"] ~~~ A4["Model\nexplanations"] ~~~ A5["Interactive\nExplorer"]
     end
@@ -165,20 +166,21 @@ python -m hdb.train             # model experiments and comparison (~5 min)
 python -m hdb.selection         # selected 8-input model; the 2026 test runs once only
 python -m hdb.explain_report    # SHAP explanations (~6 min)
 python -m hdb.update            # check data.gov.sg for new data (safe, validated)
-pytest                          # 178 tests, no network needed
+pytest                          # 195 tests, no network needed
 ```
 
 ## Project structure
 
 ```
 app/            streamlit_app.py (entry, Home) + estimator, market, evaluation, explanation
-                and Interactive Explorer (ECharts) pages
+                and Interactive Explorer (ECharts) pages; about, privacy and terms pages
 src/hdb/        ingest, clean, validate, pipeline, update      (data)
                 eda, eda_report, explorer                       (analysis)
-                features, models, evaluate, train, selection    (machine learning)
+                features, models, evaluate, train, selection,
+                model_results                                   (machine learning)
                 explain, explain_report                         (explainable AI)
                 predict, estimator                              (prediction interface)
-tests/          178 tests (unit, end-to-end, app workflow, leakage, SHAP, safe updates)
+tests/          195 tests (unit, end-to-end, app workflow, leakage, SHAP, safe updates)
 data/processed/ cleaned data used by the app (raw downloads are not committed)
 models/selected/ the production model (4.8 MB)
 reports/        quality reports, figures, model and explanation results
