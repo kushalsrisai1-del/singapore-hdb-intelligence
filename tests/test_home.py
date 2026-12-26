@@ -21,8 +21,9 @@ def _home():
 
 def test_every_main_page_has_a_clickable_card():
     links = [e.proto.label for e in _home().get("page_link")]
-    for title in ("Price estimator", "Market dashboard", "Interactive Explorer",
-                  "Model evaluation", "Model explanations"):
+    for title in ("Price estimator", "Affordability", "Market dashboard", "Lease decay",
+                  "Million-dollar flats", "Interactive Explorer", "Model evaluation",
+                  "Model explanations"):
         assert links.count(f"**{title}**") == 1, title
 
 

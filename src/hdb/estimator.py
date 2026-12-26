@@ -203,6 +203,9 @@ def comparable_sales(data: pd.DataFrame, details: FlatDetails, months: int = 12,
                      area_tolerance: float = 10.0) -> pd.DataFrame:
     """Real sales of similar flats (same town and flat type, similar size) in recent months.
 
+    Closest matches first. The gap adds up the differences in size (10 sqm = 1), lease start
+    (10 years = 1), storey (10 floors = 1), how long ago the sale was (12 months = 1) and
+    whether the flat model differs (1).
     Context only: these sales are not used to make the estimate.
     """
     end = data["month"].max()
@@ -212,4 +215,27 @@ def comparable_sales(data: pd.DataFrame, details: FlatDetails, months: int = 12,
              & (data["floor_area_sqm"].sub(details.floor_area_sqm).abs() <= area_tolerance)]
     cols = ["month", "block", "street_name", "storey_range", "floor_area_sqm", "flat_model",
             "lease_commence_year", "resale_price"]
-    return d.sort_values("month", ascending=False)[cols].reset_index(drop=True)
+    storey = d["storey_range"].astype(str).map(
+        lambda s: sum(parse_storey_range(s)) / 2).astype(float)
+    months_ago = (end.year - d["month"].dt.year) * 12 + end.month - d["month"].dt.month
+    gap = (d["floor_area_sqm"].sub(details.floor_area_sqm).abs() / 10
+           + d["lease_commence_year"].sub(details.lease_commence_year).abs() / 10
+           + storey.sub((details.storey_lower + details.storey_upper) / 2).abs() / 10
+           + months_ago / 12 + (d["flat_model"].astype(str) != details.flat_model))
+    order = gap.astype(float).sort_values(kind="stable").index
+    return d.loc[order, cols].reset_index(drop=True)
+
+
+CLOSEST = 15  # similar sales shown under an estimate
+
+
+def compare_with_sales(price: float, sales: pd.DataFrame) -> str:
+    """One sentence placing the estimate among similar sales ('' when there are too few)."""
+    if len(sales) < 5:
+        return ""
+    prices = sales["resale_price"].astype(float)
+    pct = (price / prices.median() - 1) * 100
+    where = "about the same as" if abs(pct) < 0.5 else \
+        f"{abs(pct):.1f}% {'above' if pct > 0 else 'below'}"
+    return (f"The estimate is {where} their median price of ${prices.median():,.0f}. "
+            f"{int((prices <= price).sum())} of the {len(prices)} sold at or below it.")

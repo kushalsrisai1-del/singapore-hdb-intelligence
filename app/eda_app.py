@@ -75,7 +75,7 @@ def load() -> tuple[pd.DataFrame, pd.DataFrame, dict, dict]:
     The partial month is removed once here; every chart excludes it anyway."""
     df = shared_data.resale_complete_months()
     rpi = shared_data.price_index()
-    geo = json.loads((config.PROCESSED_DIR / "planning_areas.geojson").read_text("utf-8"))
+    geo = shared_data.planning_areas()
     quality = json.loads((config.REPORTS_DIR / "data_quality.json").read_text("utf-8"))
     return df, rpi, geo, quality
 
@@ -518,7 +518,9 @@ with tab_drivers:
                 fig.update_yaxes(**SGD)
             show(fig, 352, legend=False, title="Remaining lease")
             explain("Switch views to see confounding. <b>Raw:</b> looks U-shaped. "
-                    "<b>Like-for-like:</b> less lease goes with lower prices.")
+                    "<b>Like-for-like:</b> less lease goes with lower prices. In older towns "
+                    "the typical flat is old too, so this chart understates the gap. The "
+                    "<b>Lease decay</b> page compares every band with 90+ year flats.")
         note("<b>Across all data (2017+):</b> floors 1–3 sell about 6% below similar flats and "
              "floors 31–39 about 30–34% above. Flats with under 50 years of lease sell about 7% "
              "below similar flats; 90+ years about 12% above. The raw lease chart misleads "

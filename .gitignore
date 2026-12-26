@@ -21,6 +21,7 @@ data/processed/*
 !data/processed/resale_recent.parquet
 !data/processed/resale_price_index.parquet
 !data/processed/planning_areas.geojson
+!data/processed/summary_*.parquet
 !data/**/.gitkeep
 
 # Models: only the selected production model is committed (needed by the app).

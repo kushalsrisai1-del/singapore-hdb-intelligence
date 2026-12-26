@@ -11,6 +11,7 @@ Outputs:
     data/processed/resale_recent.parquet   cleaned sales from 2017 (rewritten by updates)
     data/processed/resale_price_index.parquet
     data/processed/planning_areas.geojson  URA 2019 planning area boundaries
+    data/processed/summary_*.parquet       small tables for the light pages (hdb.summaries)
     reports/data_quality.json              validation and coverage report
     reports/data_manifest.json             source versions and checksums (committed)
 """
@@ -29,7 +30,7 @@ from typing import Any
 
 import pandas as pd
 
-from hdb import config, ingest
+from hdb import config, ingest, summaries
 from hdb.clean import clean_price_index, clean_resale, combine, partial_month_start
 from hdb.logging_utils import setup_logging
 from hdb.validate import ValidationError, validate_resale
@@ -75,6 +76,7 @@ def process(
     log.info("Combined resale table: %d rows", len(resale))
 
     report = validate_resale(resale, today=pd.Timestamp(today) if today else None)
+    tables = summaries.build_all(resale)  # checked against the sales; raises before any write
 
     rpi_ds = config.get_dataset("resale_price_index")
     rpi = clean_price_index(read_raw_csv(raw_dir / rpi_ds.raw_path.name))
@@ -88,6 +90,7 @@ def process(
     _write_parquet(resale[split], processed_dir / config.RESALE_HISTORY_FILE)
     _write_parquet(resale[~split], processed_dir / config.RESALE_RECENT_FILE)
     _write_parquet(rpi, processed_dir / RPI_OUT)
+    summaries.write(tables, processed_dir)
     geo_src = raw_dir / config.get_dataset("planning_area_boundary_2019").raw_path.name
     if geo_src.exists():
         shutil.copyfile(geo_src, processed_dir / PLANNING_AREAS_OUT)

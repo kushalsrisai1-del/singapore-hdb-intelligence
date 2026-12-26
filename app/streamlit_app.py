@@ -19,9 +19,10 @@ if str(ROOT / "src") not in sys.path:  # allow running without `pip install -e .
 
 import notices  # noqa: E402
 import pandas as pd  # noqa: E402
+import shared_data  # noqa: E402
 import streamlit as st  # noqa: E402
 
-from hdb import config  # noqa: E402
+from hdb import config, summaries  # noqa: E402
 
 APP_DIR = Path(__file__).resolve().parent
 
@@ -45,6 +46,19 @@ def data_freshness() -> dict:
             label, when = "Sources last checked", ok[-1]["finished_at"]
     return {"date_label": label, "date": str(when)[:10],
             "last_complete_month": complete, "partial_months": partial}
+
+
+def monthly_summary() -> None:
+    """Latest month in plain sentences, written by fixed rules from a small summary file."""
+    sentences = summaries.monthly_sentences(shared_data.summary(summaries.MONTHLY))
+    if not sentences:
+        return
+    with st.container(border=True, key="monthly_summary"):
+        st.markdown(f"#### Latest month: {shared_data.latest_summary_month():%B %Y}")
+        st.markdown("\n".join(f"- {s}" for s in sentences).replace("$", "\\$"))
+        st.caption("Written by fixed rules from official sales, no AI. A median can move because "
+                   "different flats were sold, not only because prices changed. Prices are not "
+                   "adjusted for inflation.")
 
 
 def home() -> None:
@@ -71,7 +85,7 @@ def home() -> None:
         /* On narrower screens the cards wrap onto more rows instead of squeezing. */
         [data-testid="stHorizontalBlock"]:has([class*="st-key-card_"]) {flex-wrap: wrap;}
         [data-testid="stHorizontalBlock"]:has([class*="st-key-card_"]) >
-               [data-testid="stColumn"] {min-width: 210px; flex: 1 1 210px;}
+               [data-testid="stColumn"] {min-width: 230px; flex: 1 1 230px;}
         [class*="st-key-card_"] [data-testid="stMarkdown"] p {color: #475569;
                font-size: 0.9rem; margin: 0;}
         [class*="st-key-card_"] [data-testid="stMarkdownContainer"] {margin-bottom: 0;}
@@ -87,8 +101,13 @@ def home() -> None:
     cards = [
         ("estimator", "Enter a flat's details for an estimated price, a likely range and the main "
                       "reasons behind it."),
+        ("affordability", "Enter a budget and see which towns and flat types fit, based on recent "
+                          "sales."),
         ("market", "Price trends since 1990, towns, flat types and what drives prices, with "
                    "data-quality notes."),
+        ("lease", "How prices differ as the remaining lease gets shorter, compared fairly."),
+        ("million", "How many flats sold for $1,000,000 or more, over time and on a map by "
+                    "town."),
         ("explorer", "Zoom into price trends, compare towns and flat types on a heatmap, and see "
                      "towns ranked."),
         ("models", "How accurate the models are, where they struggle, and how they were tested "
@@ -96,12 +115,13 @@ def home() -> None:
         ("explanations", "Which details the model relies on most, and how each one moves an "
                          "estimate (SHAP)."),
     ]
-    for row in (cards[:3], cards[3:]):
-        for col, (key, text) in zip(st.columns(len(row)), row, strict=True):
-            with col.container(key=f"card_{key}"):
-                st.page_link(PAGES[key], label=f"**{PAGES[key].title}**")
-                st.markdown(text)
+    # One row of columns: the CSS above wraps it to as many cards per line as fit.
+    for col, (key, text) in zip(st.columns(len(cards)), cards, strict=True):
+        with col.container(key=f"card_{key}"):
+            st.page_link(PAGES[key], label=f"**{PAGES[key].title}**")
+            st.markdown(text.replace("$", "\\$"))  # "$" would start a formula
     st.write("")
+    monthly_summary()
     fresh = data_freshness()
     partial = (f" ({', '.join(fresh['partial_months'])} is still being registered and is "
                "left out of trends)") if fresh["partial_months"] else ""
@@ -125,10 +145,13 @@ def _page(filename: str, title: str, icon: str, url_path: str):
 PAGES = {
     "home": st.Page(home, title="Home", icon="🏢", default=True, url_path="home"),
     "estimator": _page("estimator_app.py", "Price estimator", "🏠", "estimator"),
+    "affordability": _page("affordability_app.py", "Affordability", "💰", "affordability"),
     "market": _page("eda_app.py", "Market dashboard", "📊", "market"),
+    "lease": _page("lease_app.py", "Lease decay", "⏳", "lease"),
+    "million": _page("million_app.py", "Million-dollar flats", "💎", "million"),
+    "explorer": _page("echarts_app.py", "Interactive Explorer", "✨", "explorer"),
     "models": _page("ml_app.py", "Model evaluation", "📈", "models"),
     "explanations": _page("xai_app.py", "Model explanations", "🔍", "explanations"),
-    "explorer": _page("echarts_app.py", "Interactive Explorer", "✨", "explorer"),
 }
 INFORMATION = {
     "about": _page("about_page.py", "About", "ℹ️", "about"),

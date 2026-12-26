@@ -19,7 +19,9 @@ NON_AFFILIATION = (
 PRIVACY = (
     "This app does not ask for or store personal data and has no login. The hosting and map "
     "providers may receive technical details such as your IP address.")
-PAGES = {"estimator": "estimator_app.py", "market": "eda_app.py", "models": "ml_app.py",
+PAGES = {"affordability": "affordability_app.py", "lease": "lease_app.py",
+         "million": "million_app.py",
+         "estimator": "estimator_app.py", "market": "eda_app.py", "models": "ml_app.py",
          "explanations": "xai_app.py", "explorer": "echarts_app.py",
          "about": "about_page.py", "privacy": "privacy_page.py", "terms": "terms_page.py"}
 

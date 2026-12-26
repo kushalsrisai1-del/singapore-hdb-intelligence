@@ -23,7 +23,7 @@ match its metadata. Nothing is retrained.
 | 6. Likely range | Covers 80% of the selected setup's errors on **2025 validation** sales (−7.7% to +4.9%). The 2026 test data is not used, so it stays untouched | `estimator.error_quantiles` |
 | 7. Explanation | Exact SHAP values (custom implementation, Milestone 5), shown as the top factors raising and lowering the estimate plus a waterfall chart. Checked against the prediction every time | `estimator.estimate`, `explain.ModelExplainer` |
 | 8. Warnings | Lease start after 2021 (beyond training data); rare or unseen flat type + model combination (under 50 sales); floor area outside the typical 5th–95th percentile range for the flat type | `estimator.input_warnings` |
-| 9. Context | Real recent sales in the same town and flat type (±10 sqm, last 12 months). Shown for context only; not used by the model | `estimator.comparable_sales` |
+| 9. Context | Real recent sales in the same town and flat type (±10 sqm, last 12 months), closest first by size, model, lease, floor and date, with one sentence placing the estimate among the closest 15. Shown for context only; not used by the model | `estimator.comparable_sales`, `estimator.compare_with_sales` |
 
 The user presses **Estimate price**. If they change any detail afterwards, the page asks them
 to press it again, so the result always matches the details shown.

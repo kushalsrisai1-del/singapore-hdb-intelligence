@@ -7,6 +7,7 @@ Callers must not modify these DataFrames in place.
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -17,7 +18,7 @@ _SRC = Path(__file__).resolve().parents[1] / "src"
 if str(_SRC) not in sys.path:  # lets a page run on hosting that does not install the package
     sys.path.insert(0, str(_SRC))
 
-from hdb import config, eda  # noqa: E402
+from hdb import config, eda, summaries  # noqa: E402
 from hdb import features as F  # noqa: E402
 
 # The only columns the Market dashboard and Interactive Explorer use. Leaving out the other 11
@@ -49,6 +50,23 @@ def resale_filtered(years: tuple[int, int], towns: tuple[str, ...],
     if years[0] <= lo and years[1] >= hi and not towns and not flat_types:
         return df
     return eda.filter_data(df, years, list(towns) or None, list(flat_types) or None)
+
+
+@st.cache_resource(show_spinner=False)
+def summary(name: str) -> pd.DataFrame:
+    """One small summary file (see hdb.summaries). Pages that use only these stay light."""
+    return summaries.load(name)
+
+
+def latest_summary_month() -> pd.Timestamp:
+    """The latest complete month covered by the summary files."""
+    return summary(summaries.MONTHLY)["month"].max()
+
+
+@st.cache_resource(show_spinner=False)
+def planning_areas() -> dict:
+    """Map boundaries, shared by the Market dashboard and Million-dollar flats pages."""
+    return json.loads((config.PROCESSED_DIR / "planning_areas.geojson").read_text("utf-8"))
 
 
 @st.cache_resource(show_spinner=False)

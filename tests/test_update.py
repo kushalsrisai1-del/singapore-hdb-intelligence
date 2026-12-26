@@ -5,7 +5,7 @@ import json
 import pandas as pd
 import pytest
 
-from hdb import config, eda, update
+from hdb import config, eda, summaries, update
 from tests.test_pipeline import write_raw_files
 
 ALL_KEYS = [d.key for d in config.ALL_DATASETS]
@@ -96,7 +96,11 @@ def test_genuinely_new_sales_are_published_and_logged(env):
     assert entry["status"] == "updated"
     assert entry["rows_after"] == len(before) + 1
     assert set(entry["files_changed"]) == {config.RESALE_RECENT_FILE, "data_quality.json",
-                                           "data_manifest.json"}
+                                           "data_manifest.json", *summaries.FILES.values()
+                                           } - {summaries.FILES[summaries.MILLION]}
+    # (the new sale is below $1,000,000, so the million-dollar file is rightly unchanged)
+    tables = {name: summaries.load(name, env["processed_dir"]) for name in summaries.FILES}
+    summaries.check(tables, eda.load_resale(env["processed_dir"]))  # they match the new sales
     assert (env["processed_dir"] / config.RESALE_HISTORY_FILE).read_bytes() == history
     assert [e["status"] for e in committed_log(env)] == ["updated"]
     assert not list(env["processed_dir"].glob("*.bak")) and not list(
@@ -134,6 +138,17 @@ def test_invalid_new_data_is_rejected(env):
     assert_failed_safely(env, entry, before, "resale_price")
 
 
+def test_summary_that_does_not_match_is_rejected(env, monkeypatch):
+    before = snapshot(env)
+    real = summaries.build_monthly
+    monkeypatch.setattr(summaries, "build_monthly",
+                        lambda df: real(df).assign(sales=lambda t: t["sales"] + 1))
+    entry = update.run_update(force=True, metadata_fn=metadata_returning(NEW),
+                              download_fn=lambda raw: good_download(raw, NEW, extra_sale=True),
+                              **env)
+    assert_failed_safely(env, entry, before, "Summary files do not match")
+
+
 def test_metadata_failure_is_reported(env):
     before = snapshot(env)
 
@@ -151,6 +166,8 @@ def test_failure_while_replacing_files_rolls_back(env, monkeypatch):
     calls = {"n": 0}
 
     def flaky_replace(src, dst):
+        if env["processed_dir"] not in update.Path(dst).parents:
+            return real_replace(src, dst)  # building in staging: only the swap should fail
         calls["n"] += 1
         if calls["n"] == 4:  # fail after some files were already swapped in
             raise OSError("disk full")

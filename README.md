@@ -26,14 +26,17 @@ asks:
 
 ## What it does
 
-Six main pages, opened from the sidebar menu, no login (plus About, Privacy Policy and Terms
+Nine main pages, opened from the sidebar menu, no login (plus About, Privacy Policy and Terms
 and Conditions):
 
 | Page | Contents |
 |---|---|
-| **Home** | What the project does, short descriptions of the main pages, and data freshness (latest complete month) |
-| **Price estimator** | Enter town, flat type, flat model, floor area, storey, lease start year and sale month. You get an estimate, a likely range, the main reasons (exact SHAP), warnings for unusual flats, and recent similar real sales |
+| **Home** | What the project does, short descriptions of the main pages, a rule-based summary of the latest month, and data freshness |
+| **Price estimator** | Enter town, flat type, flat model, floor area, storey, lease start year and sale month. You get an estimate, a likely range, the main reasons (exact SHAP), warnings for unusual flats, and the closest recent real sales with where the estimate sits among them |
+| **Affordability** | Enter a budget to see which towns and flat types fit, from the last 12 months of sales |
 | **Market dashboard** | Price trends 1990–2026, town map and rankings, flat types, price drivers with like-for-like comparisons, and data-quality notes |
+| **Lease decay** | How price per sqm differs as the remaining lease gets shorter: same town, flat type and quarter, also allowing for floor and size |
+| **Million-dollar flats** | Flats resold for $1,000,000 or more: count and share over time, and a map by town |
 | **Model evaluation** | The current 8-input model compared with its earlier 9-input version, Random Forest, Linear Regression and a simple baseline; errors by town, flat type and year |
 | **Model explanations** | For the selected 8-input model: global importance (SHAP and permutation), SHAP summary, step-by-step explanation of any 2026 sale |
 | **Interactive Explorer** | Apache ECharts views: zoomable price trend, town × flat type price-per-sqm heatmap and town ranking ([details](docs/echarts_page.md)) |
@@ -70,7 +73,10 @@ Key findings from the analysis:
   have been flat since mid-2025.
 - **Like-for-like comparisons matter:** flat mix shifted strongly from 3-room to 4-room
   flats. Short-lease flats *look* expensive per sqm only because many are in central towns.
-  Like for like, they sell about 7% below similar flats. This is confounding.
+  Like for like, they sell about 7% below the typical flat of the same town, type and year.
+  This is confounding. Against flats with 90+ years left (same town, type and quarter,
+  allowing for floor and size), flats with under 50 years left sell about 39% lower per sqm.
+  Part of that gap may come from age and design.
 - **Most important inputs:** sale date (market level), town, floor area and lease start year.
   These are associations used by the model, not proof of cause.
 
@@ -86,9 +92,9 @@ flowchart TB
         direction LR
         M["Models\ntime-based split,\nleakage checks"] --> S["Selected model\n8-input Gradient\nBoosting"] --> X["Exact SHAP\n(custom, verified)"]
     end
-    subgraph APP["Streamlit app · 6 main pages including Home, no login"]
+    subgraph APP["Streamlit app · 9 main pages including Home, no login"]
         direction LR
-        A0["Home"] ~~~ A1["Price\nestimator"] ~~~ A2["Market\ndashboard"] ~~~ A3["Model\nevaluation"] ~~~ A4["Model\nexplanations"] ~~~ A5["Interactive\nExplorer"]
+        A0["Home"] ~~~ A1["Price\nestimator"] ~~~ A6["Affordability\nLease decay\nMillion-dollar"] ~~~ A2["Market\ndashboard"] ~~~ A3["Model\nevaluation"] ~~~ A4["Model\nexplanations"] ~~~ A5["Interactive\nExplorer"]
     end
     subgraph GHA["GitHub Actions (automation)"]
         direction LR
@@ -100,7 +106,9 @@ flowchart TB
 ```
 
 The Market dashboard, the Interactive Explorer and the analysis (EDA) read the processed data
-directly; the Price estimator and Model explanations use the selected 8-input model. CI only
+directly; the Price estimator and Model explanations use the selected 8-input model. Home,
+Affordability, Lease decay and Million-dollar flats read only small summary files (under 50 KB
+in total), rebuilt and checked with every data update. CI only
 reads the repository; the monthly update is the only automated job that changes data files.
 
 ## Methodology (summary)
@@ -162,26 +170,29 @@ streamlit run app/streamlit_app.py      # the full app, using the committed data
 Rebuild everything from the official sources:
 ```powershell
 python -m hdb.pipeline          # download ~85 MB, clean, validate (data/processed/)
+python -m hdb.summaries         # only the small summary files (also part of the pipeline)
 python -m hdb.eda_report        # analysis charts and tables (reports/)
 python -m hdb.train             # model experiments and comparison (~5 min)
 python -m hdb.selection         # selected 8-input model; the 2026 test runs once only
 python -m hdb.explain_report    # SHAP explanations (~6 min)
 python -m hdb.update            # check data.gov.sg for new data (safe, validated)
-pytest                          # 195 tests, no network needed
+pytest                          # 231 tests, no network needed
 ```
 
 ## Project structure
 
 ```
-app/            streamlit_app.py (entry, Home) + estimator, market, evaluation, explanation
-                and Interactive Explorer (ECharts) pages; about, privacy and terms pages
-src/hdb/        ingest, clean, validate, pipeline, update      (data)
+app/            streamlit_app.py (entry, Home) + estimator, affordability, market, lease,
+                million-dollar, Interactive Explorer (ECharts), evaluation and
+                explanation pages; about, privacy and terms pages
+src/hdb/        ingest, clean, validate, summaries, pipeline,
+                update                                          (data)
                 eda, eda_report, explorer                       (analysis)
                 features, models, evaluate, train, selection,
                 model_results                                   (machine learning)
                 explain, explain_report                         (explainable AI)
                 predict, estimator                              (prediction interface)
-tests/          195 tests (unit, end-to-end, app workflow, leakage, SHAP, safe updates)
+tests/          231 tests (unit, end-to-end, app workflow, leakage, SHAP, safe updates)
 data/processed/ cleaned data used by the app (raw downloads are not committed)
 models/selected/ the production model (4.8 MB)
 reports/        quality reports, figures, model and explanation results

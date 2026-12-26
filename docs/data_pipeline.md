@@ -17,6 +17,7 @@ Logs go to the console and to `logs/pipeline.log`.
 data.gov.sg ──ingest.py──> data/raw/*.csv, *.geojson + manifest.json
             ──clean.py───> one standardised table (all 5 resale files)
             ──validate.py> errors stop the run; warnings go to the report
+            ──summaries.py> small summary tables, checked against the sales
             ──pipeline.py> data/processed/*.parquet, reports/data_quality.json
 ```
 
@@ -26,6 +27,7 @@ data.gov.sg ──ingest.py──> data/raw/*.csv, *.geojson + manifest.json
 | `ingest.py` | Download with rate limiting, retries, safe file writes and a manifest |
 | `clean.py` | Type conversion, standardisation, derived columns |
 | `validate.py` | Quality rules, coverage and lease-accuracy reports |
+| `summaries.py` | Small tables for the light pages (below) |
 | `pipeline.py` | Runs everything from the command line |
 
 ## Engineering decisions
@@ -78,6 +80,29 @@ data.gov.sg ──ingest.py──> data/raw/*.csv, *.geojson + manifest.json
 | `source_dataset` | Which of the 5 source files the row came from |
 | `is_partial_month` | Month still being registered by HDB at build time |
 | `is_exact_duplicate` | Same as an earlier row in every field |
+
+## Summary files
+
+Home, Affordability, Lease decay and Million-dollar flats read these instead of the full sales
+table, which keeps the app's memory use low. The partial month is always left out.
+
+| File in `data/processed/` | One row per | Used by |
+|---|---|---|
+| `summary_affordability.parquet` | Town, flat type and $5,000 price band, last 12 complete months. Budgets move in the same steps, so counts are exact | Affordability |
+| `summary_lease.parquet` | Flat type (or all) and remaining-lease band, 2017 onwards | Lease decay |
+| `summary_million.parquet` | Month and town, from the first year with a sale of $1,000,000 or more | Million-dollar flats |
+| `summary_monthly.parquet` | Month and flat type (or all), 2017 onwards | Home |
+
+**Checks on every build:** the totals must equal the sales table and no partial month may be
+included. If not, the build stops before any file is written.
+
+**Lease method:** a least-squares fit on log price per sqm. Each sale is compared only with sales
+in the same town, flat type and quarter, and the fit also allows for floor level and log floor
+area. The reference is flats with 90 or more years left. Bands with fewer than 30 sales are left
+empty. It compares different flats, so it is a pattern, not proof or a forecast. This is an
+analysis step; it does not touch the price model.
+
+To rebuild only these files from the data on disk: `python -m hdb.summaries`.
 
 ## Results of the first full run (15 Dec 2026)
 

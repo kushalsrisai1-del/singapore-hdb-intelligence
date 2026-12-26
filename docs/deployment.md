@@ -19,7 +19,7 @@ flowchart LR
         E["Actions: monthly data update\n(check → stage → validate → swap)"]
     end
     subgraph sc["Streamlit Community Cloud"]
-        F["Public web app (6 main pages)\nHome · Estimator · Market dashboard\nModel evaluation · Explanations\nInteractive Explorer\nAbout · Privacy · Terms"]
+        F["Public web app (9 main pages)\nHome · Estimator · Affordability\nMarket dashboard · Lease decay\nMillion-dollar flats\nModel evaluation · Explanations\nInteractive Explorer\nAbout · Privacy · Terms"]
     end
     V(("Visitors\nno login"))
     A -- "metadata check + download" --> E
@@ -73,7 +73,7 @@ nothing.
 
 ### Memory under realistic use (measured locally on Windows, 22 Dec 2026)
 
-All 6 pages, with a fresh server for each run. Scripted visitors stay connected and open each
+All 6 pages of that version, with a fresh server for each run. Scripted visitors stay connected and open each
 page at the same instant, including estimates and different Interactive Explorer filters.
 
 | Scenario | Before: steady (peak) | Now: steady (peak) |
@@ -86,6 +86,20 @@ page at the same instant, including estimates and different Interactive Explorer
 while several visitors load the Market dashboard at the same moment. The Interactive Explorer
 adds almost nothing, because it shares the Market dashboard's table. Different Market dashboard
 filters per visitor were not part of this test.
+
+**After adding Affordability, Lease decay, Million-dollar flats and the Home summary**
+(26 Dec 2026, one run of each, same method, measured before and after on the same day):
+
+| Scenario | Before: steady (peak) | After: steady (peak) |
+|---|---|---|
+| **Full app, 1 visitor**, all pages opened | 0.54 GB (0.66 GB) | **0.54 GB (0.65 GB)** |
+| **Full app, 5 simultaneous visitors**, all pages opened | 0.66 GB (1.00 GB) | **0.70 GB (1.03 GB)** |
+| Only Home and the three new pages, 1 visitor | – | 0.18 GB (0.19 GB) |
+| Only Home and the three new pages, 5 visitors | – | 0.21 GB (0.24 GB) |
+
+The new pages read summary files of under 50 KB in total and never load the full sales table (a
+test enforces this). The Million-dollar flats page shares one copy of the map with the Market
+dashboard.
 
 Earlier browser-based figures (16 Dec 2026, 5 pages, 5 visitors): 2.0 GB (2.17 GB) before the
 first optimisation and 0.96 GB (1.03 GB) after it. The method was different, so they are not
@@ -103,7 +117,7 @@ Fixes that made the difference, all with unchanged results:
 - The estimator reads only the 2017-onwards file.
 
 **Remaining risk:** if Community Cloud gives the app the minimum allowance (about 690 MB),
-one visitor fits, but only by about 60 MB, and several visitors loading the Market dashboard at
+one visitor fits, but only just (peak about 650 MB on Windows), and several visitors loading the Market dashboard at
 the same moment could make the full app restart. Memory use on Linux may also differ. **Fallback:** deploy
 `app/estimator_app.py` as the main file instead. It is the estimator alone, uses about 0.4 GB,
 and runs without installing the project.

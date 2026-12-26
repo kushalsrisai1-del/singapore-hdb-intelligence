@@ -185,7 +185,8 @@ if clicked:
     try:
         with st.spinner("Estimating and explaining…"):
             est = ES.estimate(model, explainer, details, rpi, meta, opts, quant)
-        st.session_state["result"] = {"inputs": current, "estimate": est, "error": None}
+        st.session_state["result"] = {"inputs": current, "details": details,
+                                      "estimate": est, "error": None}
     except ValueError as exc:
         st.session_state["result"] = {"inputs": current, "estimate": None, "error": str(exc)}
 
@@ -205,6 +206,7 @@ with right:
         st.stop()
 
     est: ES.Estimate = res["estimate"]
+    details = res["details"]  # what was estimated, even if the form has changed since
     st.markdown(
         f'<div class="result"><div class="label">Estimated resale price</div>'
         f'<div class="price" data-testid="estimate-value">{money(est.price)}</div>'
@@ -260,15 +262,25 @@ with right:
 
     # ---------------- context
     comps = ES.comparable_sales(data, details)
-    with st.expander(f"Recent similar sales in {ES.display_name(town)} "
-                     f"({len(comps)} {flat_type.lower()} flats within ±10 sqm, last 12 months)"):
+    closest = comps.head(ES.CLOSEST)
+    with st.expander(f"Recent similar sales in {ES.display_name(details.town)} "
+                     f"({len(comps)} {details.flat_type.lower()} flats within ±10 sqm, last 12 "
+                     "months)", expanded=True):
         if comps.empty:
             st.write("No similar sales in the last 12 months of data.")
         else:
-            st.caption(f"Median price: **{money(comps['resale_price'].median())}**. Real "
-                       "transactions for context; they are not used to make the estimate.")
-            show = comps.head(15).assign(month=comps["month"].dt.strftime("%b %Y"))
-            st.dataframe(show, hide_index=True, width="stretch", column_config={
+            sentence = ES.compare_with_sales(est.price, closest)
+            st.markdown((f"**Closest {len(closest)} sales** by size, model, lease, floor and date. "
+                         + (sentence or "Too few sales to compare with the estimate.")
+                         ).replace("$", "\\$"))
+            if details.sale_month < data["month"].max() - pd.DateOffset(months=11):
+                st.caption("⚠ Your sale date is earlier than these sales, so market changes "
+                           "explain part of any difference.")
+            st.caption("Real transactions for context. They are not used to make the estimate.")
+            show = closest.assign(month=closest["month"].dt.strftime("%b %Y"))
+            order = ["month", "resale_price", *[c for c in show if c not in
+                                                ("month", "resale_price")]]
+            st.dataframe(show[order], hide_index=True, width="stretch", column_config={
                 "month": "Month", "block": "Block", "street_name": "Street",
                 "storey_range": "Storey", "floor_area_sqm": st.column_config.NumberColumn(
                     "Sqm", format="%.0f"), "flat_model": "Model",

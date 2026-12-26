@@ -12,7 +12,7 @@ st.set_page_config(page_title="HDB Intelligence Â· Privacy Policy", page_icon="ð
                    layout="centered")
 
 st.title("Privacy Policy")
-st.caption("Last updated: 23 December 2026")
+st.caption("Last updated: 26 December 2026")
 st.markdown("""
 ### In short
 This app does not ask for your name, contact details or address. It has no login and no adverts,
@@ -21,9 +21,9 @@ the software the app is built with, does use cookies and analytics. This app can
 those.
 
 ### What this app handles
-- **Your selections**, such as a town, flat type or floor area, are sent to the app's server to
-  work out charts and estimates. They stay in the server's memory while you use the app. The app
-  does not save them to a file or database.
+- **Your selections**, such as a budget, town, flat type or floor area, are sent to the app's
+  server to work out charts and estimates. They stay in the server's memory while you use the
+  app. The app does not save them to a file or database.
 - **Uploads:** there are none.
 - **Past sales** shown in the app are official records published on data.gov.sg. They include the
   block and street, but no buyer or seller names.
@@ -69,8 +69,8 @@ viewers appear under random names
 ([Streamlit documentation](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app/app-analytics)).
 
 ### The map
-Opening the Market dashboard makes your browser load a map background from CARTO. CARTO therefore
-receives your IP address and browser details. See
+Opening the Market dashboard or the Million-dollar flats page makes your browser load a map
+background from CARTO. CARTO therefore receives your IP address and browser details. See
 [CARTO's privacy notice](https://carto.com/privacy).
 
 ### Links

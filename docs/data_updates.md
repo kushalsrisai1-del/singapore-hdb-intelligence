@@ -40,7 +40,7 @@ never appear as an update.
 |---|---|
 | Check official sources regularly | Monthly schedule (03:17 UTC on the 2nd, avoiding the busy top of the hour) plus manual runs. Compares each dataset's `lastUpdatedAt` with the committed `reports/data_manifest.json` |
 | Detect new or updated datasets | Any change in a source date triggers a staged rebuild. If the rebuilt data is identical, nothing is touched |
-| Validate new data | Full pipeline validation: required columns, no missing key values, positive prices and areas, known flat types, no future months |
+| Validate new data | Full pipeline validation: required columns, no missing key values, positive prices and areas, known flat types, no future months. The small summary files are rebuilt in the same step, and their totals must match the sales data |
 | Avoid duplicate records | Each dataset is **replaced in full** from the official source, never appended, so the same sale cannot be added twice. Also rejected if the share of exact duplicates rises by more than 0.1 percentage points |
 | Make source revisions visible | Each update records exact `rows_added` and `rows_removed`, by month (rows compared on all their fields, with duplicates counted) |
 | Safety limits | Rejected if: columns changed; total rows fall by more than 0.5%; more than 0.1% of existing rows would be removed; the latest month goes backwards; pre-2017 history changes by more than 0.5%; duplicates rise |
@@ -65,13 +65,14 @@ file and two reports. Checked row by row against the current data:
 - **December 2026** (now 1,037 rows) is still flagged as a partial month, and excluded from trends
   and from modelling.
 
-## Tests (`tests/test_update.py`, 16 tests, no network)
+## Tests (`tests/test_update.py`, 17 tests, no network)
 They cover these outcomes and safeguards:
 - no change;
 - source re-published identical data;
-- genuinely new sales (only the recent file changes);
+- genuinely new sales (only the recent file and its summaries change);
 - a failed download;
 - invalid new data;
+- a summary file that does not match the sales;
 - a metadata failure;
 - **a crash halfway through swapping files (full rollback)**;
 - mass removal rejected;
@@ -80,7 +81,7 @@ They cover these outcomes and safeguards:
 - every safety check;
 - log trimming.
 
-For all three failure types, the tests confirm that no committed file changes and no entry
+For every failure type, the tests confirm that no committed file changes and no entry
 reaches the committed log. The workflow's retry logic was also simulated for three cases:
 success, failure then success, and two failures.
 

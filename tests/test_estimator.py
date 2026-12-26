@@ -102,6 +102,30 @@ def test_comparable_sales_filters():
     assert comps["block"].tolist() == ["1"]  # same town, similar size, last 12 months
 
 
+def test_comparable_sales_puts_the_closest_match_first():
+    n = 5
+    data = pd.DataFrame({
+        "month": pd.to_datetime(["2026-11-01", "2026-09-01", "2026-11-01", "2026-11-01",
+                                 "2026-11-01"]),
+        "town": ["TAMPINES"] * n, "flat_type": ["4 ROOM"] * n,
+        "floor_area_sqm": [93.0, 93.0, 101.0, 93.0, 93.0],
+        "block": ["new", "same", "big", "high", "other model"],
+        "street_name": ["S"] * n, "storey_range": ["07 TO 09"] * 3 + ["37 TO 39", "07 TO 09"],
+        "flat_model": ["MODEL A"] * 4 + ["DBSS"],
+        "lease_commence_year": [2015, 1995, 1995, 1995, 1995],
+        "resale_price": [600000.0] * n})
+    comps = ES.comparable_sales(data, details())
+    assert comps["block"].tolist() == ["same", "big", "other model", "new", "high"]
+
+
+def test_estimate_is_placed_among_similar_sales():
+    sales = pd.DataFrame({"resale_price": [500_000.0, 550_000, 600_000, 650_000, 700_000]})
+    text = ES.compare_with_sales(660_000, sales)
+    assert "10.0% above their median price of $600,000" in text and "4 of the 5" in text
+    assert "about the same as" in ES.compare_with_sales(601_000, sales)
+    assert ES.compare_with_sales(660_000, sales.head(4)) == ""  # too few to compare
+
+
 # ---------------------------------------------------------------- with the selected model
 
 @pytest.fixture(scope="module")

@@ -118,3 +118,15 @@ def test_earliest_sale_month_edge_case():
     at.button(key="go").click().run()
     assert not at.exception
     assert _shown_estimate(at) == round(_expected_price(at))
+
+
+def test_results_keep_the_details_that_were_estimated():
+    """Changing the form must not mix the old estimate with new details."""
+    at = _app()
+    at.button(key="go").click().run()
+    label = at.expander[0].label
+    assert "similar sales in Tampines" in label and at.expander[0].proto.expanded
+    text = " ".join(m.value for m in at.expander[0].markdown)
+    assert "Closest 15 sales" in text and "median price of" in text
+    at.selectbox(key="town").set_value("BEDOK").run()
+    assert at.expander[0].label == label

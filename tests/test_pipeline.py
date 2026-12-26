@@ -5,7 +5,7 @@ from datetime import date
 
 import pandas as pd
 
-from hdb import config, eda, pipeline
+from hdb import config, eda, pipeline, summaries
 from tests.conftest import make_raw
 
 
@@ -47,6 +47,8 @@ def test_process_end_to_end(tmp_path):
     assert report["coverage"]["partial_months"] == ["2026-12"]
     assert (processed / pipeline.RPI_OUT).exists()
     assert (processed / pipeline.PLANNING_AREAS_OUT).exists()
+    tables = {name: summaries.load(name, processed) for name in summaries.FILES}
+    summaries.check(tables, df)  # built in the same run, and they match the sales
     saved = json.loads((reports / pipeline.QUALITY_REPORT).read_text(encoding="utf-8"))
     assert saved["rows"] == 5
 

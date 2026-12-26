@@ -39,7 +39,7 @@ from typing import Any
 
 import pandas as pd
 
-from hdb import config, eda, ingest, pipeline
+from hdb import config, eda, ingest, pipeline, summaries
 from hdb.logging_utils import setup_logging
 
 log = logging.getLogger("hdb.update")
@@ -55,7 +55,7 @@ MAX_HISTORY_CHANGE_PCT = 0.5      # rows before RESALE_SPLIT_YEAR are effectivel
 MAX_DUPLICATE_SHARE_RISE_PP = 0.1  # share of exact duplicates may rise by 0.1 points at most
 
 PUBLISHED_FILES = [config.RESALE_HISTORY_FILE, config.RESALE_RECENT_FILE,
-                   pipeline.RPI_OUT, pipeline.PLANNING_AREAS_OUT]
+                   pipeline.RPI_OUT, pipeline.PLANNING_AREAS_OUT, *summaries.FILES.values()]
 PUBLISHED_REPORTS = [pipeline.QUALITY_REPORT, config.DATA_MANIFEST_PATH.name]
 
 
