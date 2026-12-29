@@ -62,7 +62,7 @@ def test_index_falls_back_with_note_when_previous_quarter_missing(rpi, meta):
     inp = predict.build_model_input(details(sale_month=pd.Timestamp("2027-01-01")), rpi, meta)
     lookup = rpi.set_index(["year", "quarter"])["rpi"]
     assert inp.frame.iloc[0]["rpi_lag1"] == pytest.approx(lookup[(2026, 3)])
-    assert any("2 quarters back" in n for n in inp.notes)
+    assert any("July to September 2026. The estimate may miss" in n for n in inp.notes)
 
 
 def test_index_never_uses_current_quarter(rpi):
@@ -72,14 +72,14 @@ def test_index_never_uses_current_quarter(rpi):
 
 def test_new_flat_gets_reliability_note(rpi, meta):
     inp = predict.build_model_input(details(lease_commence_year=2022), rpi, meta)
-    assert any("newer than any flat" in n for n in inp.notes)
+    assert any("later than any past sale" in n for n in inp.notes)
 
 
 @pytest.mark.parametrize("kw, msg", [
     (dict(town="ATLANTIS"), "Unknown town"),
-    (dict(floor_area_sqm=5), "Floor area"),
-    (dict(storey_lower=9, storey_upper=7), "Storey"),
-    (dict(lease_commence_year=2030), "Lease start year"),
+    (dict(floor_area_sqm=5), "Size must be"),
+    (dict(storey_lower=9, storey_upper=7), "Floor level"),
+    (dict(lease_commence_year=2030), "year the lease began"),
     (dict(sale_month=pd.Timestamp("2010-01-01"), lease_commence_year=1990), "January 2017"),
 ])
 def test_invalid_form_values_are_rejected(rpi, meta, kw, msg):

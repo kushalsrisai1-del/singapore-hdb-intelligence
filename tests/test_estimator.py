@@ -67,7 +67,7 @@ def test_no_warnings_for_ordinary_flat(opts):
 
 def test_new_flat_warning(opts):
     w = ES.input_warnings(details(lease_commence_year=2023), opts)
-    assert len(w) == 1 and "after the newest flats" in w[0] and "2021" in w[0]
+    assert len(w) == 1 and "The newest flats our estimator learned from" in w[0] and "2021" in w[0]
 
 
 def test_rare_and_unseen_combination_warnings(opts):
@@ -168,7 +168,7 @@ def test_estimates_reproduce_saved_2026_test_predictions(real):
 @needs_model
 def test_invalid_inputs_raise_clear_errors(real):
     model, meta, rpi, data, explainer, opts, q = real
-    with pytest.raises(ValueError, match="Lease start year"):
+    with pytest.raises(ValueError, match="year the lease began"):
         ES.estimate(model, explainer, details(lease_commence_year=2027), rpi, meta, opts, q)
     with pytest.raises(ValueError, match="Unknown town"):
         ES.estimate(model, explainer, details(town="NOWHERE"), rpi, meta, opts, q)

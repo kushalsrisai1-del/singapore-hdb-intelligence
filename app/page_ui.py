@@ -1,46 +1,82 @@
-"""Look and small helpers shared by the light pages (affordability, lease, million-dollar)."""
+"""Frame and small helpers shared by the inner pages: header, controls, cells and notes.
+
+A page is built as: `header()`, then either `side_by_side()` (controls that stay in view at the
+left, results at the right) or `full()`. Results sit in `cell()`s that share their borders.
+"""
 
 from __future__ import annotations
 
+from contextlib import contextmanager
+
 import plotly.graph_objects as go
 import streamlit as st
-
-TEAL, LIGHT_TEAL, SLATE = "#0f766e", "#99f6e4", "#64748b"
-
-_CSS = """
-<style>
-.block-container {padding-top: 2rem; padding-bottom: 3rem; max-width: 1180px;}
-h1 {font-size: 1.9rem !important; font-weight: 700 !important; margin-bottom: 0 !important;}
-h3 {font-size: 1.15rem !important; font-weight: 650 !important; margin-top: 1.2rem !important;}
-.subtitle {color: #475569; font-size: 0.95rem; margin: 0.2rem 0 0.9rem 0;}
-.badge {display: inline-block; background: #ccfbf1; color: #115e59; font-size: 0.72rem;
-        font-weight: 600; padding: 2px 8px; border-radius: 999px; margin-left: 8px;
-        vertical-align: middle;}
-.kpi {background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px;
-      margin-bottom: 8px;}
-.kpi .label {font-size: 0.72rem; color: #64748b; text-transform: uppercase;
-             letter-spacing: 0.05em; font-weight: 600;}
-.kpi .value {font-size: 1.35rem; font-weight: 700; color: #0f172a; margin-top: 2px;}
-.kpi .sub {font-size: 0.78rem; color: #64748b;}
-.explain {color: #475569; font-size: 0.86rem; line-height: 1.45; margin: -0.3rem 0 0.6rem 0;}
-.insight {background: #f0fdfa; border-left: 4px solid #0f766e; padding: 10px 14px;
-          border-radius: 6px; margin: 6px 0 12px 0; font-size: 0.9rem; line-height: 1.5;}
-.caution {background: #fffbeb; border-left: 4px solid #b45309; padding: 10px 14px;
-          border-radius: 6px; margin: 6px 0 12px 0; font-size: 0.9rem; line-height: 1.5;}
-</style>
-"""
+import theme
 
 
-def header(title: str, badge: str, subtitle: str) -> None:
-    st.markdown(_CSS, unsafe_allow_html=True)
-    st.markdown(f'<h1>{title} <span class="badge">{badge}</span></h1>', unsafe_allow_html=True)
-    st.markdown(f'<div class="subtitle">{subtitle}</div>', unsafe_allow_html=True)
+def header(title: str, purpose: str, picture: str, *styles: str, wide: bool = False):
+    """Picture, page title and one sentence saying what the page helps you do.
+
+    Returns the place for the page's main figure (see `figure`). `wide`: a long title.
+    """
+    theme.page("frame", *styles)
+    with st.container(key="headbox"):
+        st.html(f'<div class="draw t">{theme.pictures(picture)}</div>')
+        with st.container(key="head_text"):
+            st.html(f'<div class="{"wide" if wide else "short"}"><h1>{title}</h1>'
+                    f'<p class="lead">{purpose}</p></div>')
+            return st.empty()
 
 
-def kpi(col, label: str, value: str, sub: str = "") -> None:
-    col.markdown(f'<div class="kpi"><div class="label">{label}</div>'
-                 f'<div class="value">{value}</div><div class="sub">{sub}</div></div>',
-                 unsafe_allow_html=True)
+def figure(place, label: str, value: str, change: str = "") -> None:
+    """The one big number at the top of the page."""
+    place.html(f'<div><div class="bigl">{label}</div><div class="bign">{value}</div>'
+               f'<div class="chg">{change}</div></div>')
+
+
+def side_by_side():
+    """Two places: controls that stay in view, and the results."""
+    with st.container(key="body"):
+        left, right = st.columns([1, 4])
+    return left.container(key="rail"), right.container(key="board")
+
+
+def filters(place, label: str):
+    """The page's controls: always open on a laptop, a list that opens on a phone."""
+    return place.container(key="filters").expander(label)
+
+
+def side_note(place, *texts: str) -> None:
+    with place.container(key="rail_note"):
+        for text in texts:
+            st.caption(text)
+
+
+def links(place, items: list[tuple[str, str]]) -> None:
+    """Links to headings (`id`) further down the page."""
+    place.html('<nav class="links" aria-label="On this page">'
+               + "".join(f'<a href="#{i}">{text}</a>' for i, text in items) + "</nav>")
+
+
+def full():
+    return st.container(key="full")
+
+
+def cell(key: str, place=st):
+    return place.container(key=f"sec_{key}")
+
+
+@contextmanager
+def pair(key: str, widths=2):
+    """Cells next to each other on a laptop and below each other on a phone."""
+    with st.container(key=f"pair_{key}"):
+        yield st.columns(widths)
+
+
+def facts(items: list[tuple[str, str, str]]) -> None:
+    """Figures in one row: (label, value, what it means)."""
+    st.markdown('<div class="facts">' + "".join(
+        f"<div><span>{label}</span><b>{value}</b><i>{sub}</i></div>"
+        for label, value, sub in items) + "</div>", unsafe_allow_html=True)
 
 
 def note(text: str, kind: str = "insight") -> None:
@@ -51,11 +87,19 @@ def explain(text: str) -> None:
     st.markdown(f'<div class="explain">{text}</div>', unsafe_allow_html=True)
 
 
-def show(fig: go.Figure, height: int, title: str | None = None, key: str | None = None) -> None:
-    fig.update_layout(
-        template="plotly_white", height=height, showlegend=False,
-        margin=dict(l=10, r=10, t=46 if title else 20, b=10),
-        title=dict(text=title, x=0, font=dict(size=14, color="#334155")) if title else None,
-        font=dict(family="Inter, Segoe UI, sans-serif", size=12.5, color="#1f2937"))
-    fig.update_yaxes(gridcolor="#eef2f7")
-    st.plotly_chart(fig, width="stretch", config={"displayModeBar": False}, key=key)
+def takeaway(text: str) -> None:
+    """The one thing to remember from the chart that follows."""
+    st.markdown(f'<div class="takeaway">{text}</div>', unsafe_allow_html=True)
+
+
+def more(text: str, label: str = "More about this chart") -> None:
+    with st.expander(label):
+        explain(text)
+
+
+def show(fig: go.Figure, height: int = 420, legend: bool = False, key: str | None = None) -> None:
+    theme.show(fig, height, legend=legend, key=key)
+
+
+def money(v: float) -> str:
+    return f"${v:,.0f}"

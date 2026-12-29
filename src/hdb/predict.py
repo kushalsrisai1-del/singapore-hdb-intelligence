@@ -63,14 +63,14 @@ def validate(details: FlatDetails, categories: dict[str, list[str]]) -> None:
             raise ValueError(f"Unknown {name.replace('_', ' ')}: {value}")
     lo, hi = FLOOR_AREA_RANGE
     if not lo <= details.floor_area_sqm <= hi:
-        raise ValueError(f"Floor area must be between {lo:.0f} and {hi:.0f} sqm")
+        raise ValueError(f"Size must be between {lo:.0f} and {hi:.0f} square metres")
     s_lo, s_hi = STOREY_RANGE
     if not (s_lo <= details.storey_lower <= details.storey_upper <= s_hi):
-        raise ValueError("Storey range is invalid")
+        raise ValueError("Floor level is not valid")
     if not EARLIEST_LEASE_YEAR <= details.lease_commence_year <= details.sale_month.year:
-        raise ValueError("Lease start year must be between 1960 and the sale year")
+        raise ValueError("The year the lease began must be between 1960 and the sale year")
     if details.sale_month < pd.Timestamp(F.MODEL_START_YEAR, 1, 1):
-        raise ValueError("Sale month must be January 2017 or later")
+        raise ValueError("Sale date must be January 2017 or later")
 
 
 def build_model_input(details: FlatDetails, rpi: pd.DataFrame, metadata: dict) -> ModelInput:
@@ -92,19 +92,23 @@ def build_model_input(details: FlatDetails, rpi: pd.DataFrame, metadata: dict) -
     if set(order) != set(values):
         raise RuntimeError(f"Form inputs {sorted(values)} do not match model inputs "
                            f"{sorted(order)}")
-    notes = [f"Price index used: {quarter} (latest published before the sale quarter)."]
+    q = pd.Period(quarter, freq="Q")
+    months = f"{q.start_time:%B} to {q.end_time:%B %Y}"
+    notes = [f"HDB price index used: {months}, the latest from before "
+             "the three-month period of the sale."]
     if lag > 1:
-        notes.append(f"The previous quarter's index is not yet in the data; using {quarter} "
-                     f"({lag} quarters back). The estimate may lag recent market changes.")
+        notes.append("The price index for the three months before the sale is not in our data "
+                     f"yet, so we use {months}. The estimate may miss recent price "
+                     "changes.")
     max_lease = metadata["lease_commence_year_range_in_training"][1]
     if details.lease_commence_year > max_lease:
-        notes.append(f"Lease start {details.lease_commence_year} is newer than any flat in the "
-                     f"training data (latest {max_lease}). The estimate is less reliable and "
-                     "may be too low.")
+        notes.append(f"This lease began in {details.lease_commence_year}, later than any past sale "
+                     f"our estimator learned from (latest {max_lease}). The estimate is less "
+                     "reliable and may be too low.")
     remaining = 99 - (month.year + (month.month - 1) / 12
                       - (details.lease_commence_year + 0.5))
-    notes.append(f"Approximate remaining lease: {remaining:.0f} years (for information only; "
-                 "not a model input).")
+    notes.append(f"About {remaining:.0f} years left on the lease (for information only; not used "
+                 "in the estimate).")
     return ModelInput(pd.DataFrame([values])[order], notes)
 
 

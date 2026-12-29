@@ -1,9 +1,9 @@
-"""Model explanations page (built in Milestone 5).
+"""How the price is worked out (built in Milestone 5).
 
 Run from the project root after `python -m hdb.explain_report`:
     streamlit run app/xai_app.py --server.port 8503
 
-Model explanations page of the public app (also runnable on its own).
+Page of the public app (also runnable on its own).
 """
 
 from __future__ import annotations
@@ -11,86 +11,51 @@ from __future__ import annotations
 import json
 
 import numpy as np
+import page_ui as ui
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import shared_data
 import streamlit as st
+import theme
+import words
 
 from hdb import config
 from hdb import explain as X
 from hdb import features as F
+from hdb.estimator import display_name
 from hdb.selection import load_selected
 
-st.set_page_config(page_title="HDB Intelligence · Explanations", page_icon="🔍", layout="wide")
+st.set_page_config(page_title="HDB Intelligence · How the price is worked out", page_icon="🔍",
+                   layout="wide")
 
 XAI = config.REPORTS_DIR / "xai"
-TEAL, AMBER, RED, SLATE, BLUE = "#0f766e", "#b45309", "#dc2626", "#64748b", "#2563eb"
+TEAL, AMBER, RED, SLATE, BLUE = (
+    theme.c(k) for k in ("good", "second", "bad", "neutral", "accent"))
 SGD = {"tickprefix": "$", "tickformat": ",.0f"}
 NUMERIC = ["floor_area_sqm", "storey_mid", "remaining_lease_years", "lease_commence_year",
            "time_index", "rpi_lag1"]
 
-st.markdown(
-    """
-    <style>
-    .block-container {padding-top: 2rem; padding-bottom: 3rem; max-width: 1320px;}
-    h1 {font-size: 1.9rem !important; font-weight: 700 !important; margin-bottom: 0 !important;}
-    h3 {font-size: 1.15rem !important; font-weight: 650 !important; margin-top: 1.4rem !important;}
-    .subtitle {color: #475569; font-size: 0.95rem; margin: 0.2rem 0 0.9rem 0;}
-    .badge {display: inline-block; background: #e0e7ff; color: #3730a3; font-size: 0.72rem;
-            font-weight: 600; padding: 2px 8px; border-radius: 999px; margin-left: 8px;
-            vertical-align: middle;}
-    .kpi {background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px;
-          height: 100%;}
-    .kpi .label {font-size: 0.74rem; color: #64748b; text-transform: uppercase;
-                 letter-spacing: 0.05em; font-weight: 600;}
-    .kpi .value {font-size: 1.5rem; font-weight: 700; color: #0f172a; margin-top: 4px;}
-    .kpi .sub {font-size: 0.8rem; color: #64748b; margin-top: 2px;}
-    .explain {color: #475569; font-size: 0.86rem; line-height: 1.45; margin: -0.4rem 0 0.6rem 0;}
-    .insight {background: #f0fdfa; border-left: 4px solid #0f766e; padding: 10px 14px;
-              border-radius: 6px; margin: 6px 0 14px 0; font-size: 0.9rem; line-height: 1.5;}
-    .caution {background: #fffbeb; border-left: 4px solid #b45309; padding: 10px 14px;
-              border-radius: 6px; margin: 6px 0 14px 0; font-size: 0.9rem; line-height: 1.5;}
-    .chip {display: inline-block; background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa;
-           font-size: 0.78rem; padding: 3px 10px; border-radius: 999px; margin: 0 6px 6px 0;}
-    .factor-up {color: #0f766e; font-weight: 600;}
-    .factor-down {color: #b91c1c; font-weight: 600;}
-    .stTabs [data-baseweb="tab-list"] {gap: 2px; border-bottom: 1px solid #e2e8f0;}
-    .stTabs [data-baseweb="tab"] {padding: 10px 16px; font-weight: 600;}
-    [data-testid="stSidebar"] {background: #ffffff; border-right: 1px solid #e2e8f0;}
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
+number = st.column_config.NumberColumn
+UNITS = {"floor_area_sqm": "Size (square metres)", "storey_mid": "Floor level (middle floor)",
+         "rpi_lag1": "HDB price index in the quarter before"}
+EXAMPLES = {
+    "Older 3-room flat with a short remaining lease": "Older 3-room flat with few years left",
+    "New Bedok flat (lease start 2022, beyond training data)":
+        "New Bedok flat (lease began 2022, newer than any it learned from)"}
+SETS = {"Selected (8 inputs)": "The version we use (8 details)",
+        "Plus remaining lease (Milestone 4)": "With years left added",
+        "Without lease start year": "Without the year the lease began",
+        "Without flat type": "Without flat type"}
 
 
-def kpi(col, label, value, sub=""):
-    col.markdown(f'<div class="kpi"><div class="label">{label}</div><div class="value">{value}'
-                 f'</div><div class="sub">{sub}</div></div>', unsafe_allow_html=True)
+def in_sentence(name: str) -> str:
+    """'Sale date' -> 'sale date', but 'HDB price index' stays."""
+    return name if name.startswith("HDB") else name[0].lower() + name[1:]
 
 
-def note(text, kind="insight"):
-    st.markdown(f'<div class="{kind}">{text}</div>', unsafe_allow_html=True)
-
-
-def explain_text(text):
-    st.markdown(f'<div class="explain">{text}</div>', unsafe_allow_html=True)
-
-
-def show(fig, height=420, legend=True, title=None):
-    fig.update_layout(
-        template="plotly_white", height=height,
-        margin=dict(l=10, r=10, t=50 if title else 30, b=10),
-        title=dict(text=title, x=0, font=dict(size=14, color="#334155")) if title else None,
-        font=dict(family="Inter, Segoe UI, sans-serif", size=12.5, color="#1f2937"),
-        legend=dict(orientation="h", yanchor="bottom", y=1.0, x=0, title_text="")
-        if legend else None, showlegend=legend, hoverlabel=dict(bgcolor="white"))
-    fig.update_yaxes(gridcolor="#eef2f7")
-    st.plotly_chart(fig, width="stretch", config={"displaylogo": False})
-
-
-def money(v):
-    return f"${v:,.0f}"
+show = theme.show
+money = ui.money
 
 
 def describe_input(feature: str, value) -> str:
@@ -98,7 +63,7 @@ def describe_input(feature: str, value) -> str:
         y, m = divmod(int(value), 12)
         return pd.Timestamp(year=F.MODEL_START_YEAR + y, month=m + 1, day=1).strftime("%b %Y")
     if feature == "floor_area_sqm":
-        return f"{value:.0f} sqm"
+        return f"{value:.0f} square metres"
     if feature == "storey_mid":
         return f"around floor {value:.0f}"
     if feature == "remaining_lease_years":
@@ -132,7 +97,7 @@ def load_reports():
     }
 
 
-@st.cache_resource(show_spinner="Loading model…")
+@st.cache_resource(show_spinner="Getting the estimator ready…")
 def load_explainer():
     model, _meta = load_selected()  # the currently selected model, checked against metadata
     background = pd.read_parquet(XAI / "background.parquet")
@@ -143,7 +108,7 @@ def load_test() -> pd.DataFrame:
     return shared_data.test_2026()  # shared read-only copy
 
 
-@st.cache_data(show_spinner="Calculating exact explanation…")
+@st.cache_data(show_spinner="Working out the steps…")
 def explain_row(row_json: str) -> dict:
     """Exact SHAP for one flat. Cached, so repeat views are instant."""
     row = pd.DataFrame([json.loads(row_json)])
@@ -155,179 +120,198 @@ def explain_row(row_json: str) -> dict:
 
 R = load_reports()
 if R is None:
-    st.error("Explanation results not found. Run `python -m hdb.explain_report` first.")
+    st.error("The saved results are missing. Run `python -m hdb.explain_report` first.")
     st.stop()
 S = R["summary"]
 
-with st.sidebar:
-    st.markdown("### 🔍 Model explanations")
-    st.caption("How the selected model reasons")
-    st.caption(f"**Model explained:** {S['model']['name']}, trained on 2017–2025 "
-               f"({len(S['model']['inputs'])} inputs). Explanations for the earlier 9-input "
-               "model are archived in reports/archive/.")
-    st.caption(f"**Baseline:** average estimate for {S['checks']['background']}: "
-               f"{money(S['checks']['baseline_price'])}.")
-    st.divider()
-    st.caption("Explanations describe how **the model** reaches its estimate. They are not "
-               "proof of what causes real prices, and estimates are not HDB valuations.")
+HEAD = ui.header("How the price is worked out", "See which details push an estimate up or down",
+                 "how", wide=True)
+strongest = R["gi"].sort_values("approx_pct_effect").iloc[-1]
+ui.figure(HEAD, f"{words.DETAILS[strongest['feature']]} matters most",
+          f"{strongest['approx_pct_effect']:.0f}%", "typical change")
 
-st.markdown('<h1>Why does the model predict this price? <span class="badge">EXACT SHAP'
-            "</span></h1>", unsafe_allow_html=True)
-st.markdown('<div class="subtitle">Global importance, SHAP explanations and worked examples '
-            "for the selected Gradient Boosting model.</div>", unsafe_allow_html=True)
-st.markdown('<span class="chip">⚠ Explains the model, not the housing market</span>'
-            '<span class="chip">⚠ Importance ≠ causation</span>'
-            '<span class="chip">⚠ Estimates are not valuations</span>', unsafe_allow_html=True)
 
-tabs = st.tabs(["Global importance", "SHAP summary", "Explain a prediction",
-                "Overlapping inputs", "Limitations", "How it works"])
-
-# ================================================================ global importance
-
-with tabs[0]:
+def what_matters_most() -> None:
     gi, perm = R["gi"], R["perm"]
     a, b = st.columns(2)
     with a:
-        g = gi.sort_values("approx_pct_effect")
-        fig = px.bar(g, x="approx_pct_effect", y="label", orientation="h",
+        st.markdown("### How much does each detail change the estimate?")
+        g = gi.assign(plain=gi["feature"].map(words.DETAILS)).sort_values("approx_pct_effect")
+        top = g.iloc[-1]
+        ui.takeaway(f"{top['plain']} changes estimates the most: typically by about "
+                    f"{top['approx_pct_effect']:.0f}%.")
+        fig = px.bar(g, x="approx_pct_effect", y="plain", orientation="h",
                      color_discrete_sequence=[TEAL],
-                     labels={"approx_pct_effect": "Typical effect on an estimate (%)",
-                             "label": ""})
+                     labels={"approx_pct_effect": "Typical change in the estimate (%)",
+                             "plain": "Detail"})
         fig.update_xaxes(ticksuffix="%")
-        show(fig, 400, legend=False, title="SHAP: how much each input moves estimates")
-        explain_text("Average size of each input's effect on 300 real 2026 estimates, up or "
-                     "down, compared with the baseline. Bigger bar = the model's estimate "
-                     "depends more on that input.")
+        show(fig, 400, legend=False)
+        ui.explain("Based on 300 flats sold in 2026. Each change is measured from the starting "
+                   "point, the average estimate for 100 past sales. It can be up or down: the next "
+                   "tab shows which.")
     with b:
-        where = st.segmented_control(
-            "Measured on", ["2025 validation", "2017–2024 sample"], default="2025 validation",
-            key="perm_on") or "2025 validation"
-        src = perm if where == "2025 validation" else R["perm_train"]
-        p = src[src["kind"] == "single"].sort_values("mae_increase")
-        fig = px.bar(p, x="mae_increase", y="label", orientation="h",
+        st.markdown("### What happens if we scramble one detail?")
+        where = st.segmented_control("Tested on", ["2025 sales", "2017–2024 sales"],
+                                     default="2025 sales", key="perm_on") or "2025 sales"
+        src = perm if where == "2025 sales" else R["perm_train"]
+        p = src[src["kind"] == "single"].assign(
+            plain=lambda d: d["columns"].map(words.DETAILS)).sort_values("mae_increase")
+        top = p.iloc[-1]
+        ui.takeaway(f"Scrambling {in_sentence(top['plain'])} hurts the most: the average miss "
+                    f"grows by {money(top['mae_increase'])}.")
+        fig = px.bar(p, x="mae_increase", y="plain", orientation="h",
                      error_x="mae_increase_std", color_discrete_sequence=[AMBER],
-                     labels={"mae_increase": "Increase in average error (SGD)", "label": ""})
+                     labels={"mae_increase": "Growth in the average miss (Singapore dollars)",
+                             "plain": "Detail"})
         fig.update_xaxes(**SGD)
-        show(fig, 352, legend=False, title="Permutation: error increase when an input is "
-                                           "scrambled")
-        explain_text("Each input is randomly shuffled. If the error grows a lot, the model "
-                     "relies on that input. Thin lines show variation across 5 shuffles. "
-                     "<b>2025 validation</b> uses unseen sales but only one year, so sale date "
-                     "and price index show 0: every 2025 date lies after the training period "
-                     "and the model treats them all alike. <b>2017–2024 sample</b> spans many "
-                     "years and shows the model's reliance on time, but uses sales the model "
-                     "was trained on.")
-    st.markdown("### Inputs that share information")
-    pg = perm[perm["kind"] == "group"]
-    singles = perm.set_index("input")["mae_increase"]
-    rows = []
-    for _, r in pg.iterrows():
-        parts = r["columns"].split("+")
-        alone = sum(singles.get(X.FEATURE_LABELS[c], 0) for c in parts)
-        rows.append({"Group": r["input"], "Shuffled together": money(r["mae_increase"]),
-                     "Sum when shuffled one at a time": money(alone)})
-    st.table(pd.DataFrame(rows).set_index("Group"))
-    explain_text("When two inputs carry similar information, shuffling one alone hurts "
-                 "little because the model can lean on the other. Shuffling both together "
-                 "shows their combined importance.")
-    note("<b>Correlation vs importance.</b> Correlation measures whether an input and the "
-         "price rise together on their own. Importance measures how much <b>this model</b> "
-         "relies on the input after taking all other inputs into account. Neither proves "
-         "that an input <b>causes</b> prices to change.")
-    c = R["corr"].copy()
-    c["shap_rank"] = c["feature"].map({f: i + 1 for i, f in enumerate(gi["feature"])})
-    st.dataframe(c[["label", "spearman_with_price", "shap_rank"]], hide_index=True,
-                 width="stretch", column_config={
-                     "label": "Input",
-                     "spearman_with_price": st.column_config.NumberColumn(
-                         "Correlation with price (2025)", format="%.2f"),
-                     "shap_rank": st.column_config.NumberColumn("SHAP importance rank (of 9)")})
-
-# ================================================================ SHAP summary
-
-with tabs[1]:
-    sv = R["shap"]
-    order = R["gi"]["feature"].tolist()
-    rng = np.random.default_rng(0)
-    fig = go.Figure()
-    for k, f in enumerate(order[::-1]):
-        eff = (np.exp(sv[f"shap_{f}"]) - 1) * 100
-        y = k + rng.uniform(-0.32, 0.32, len(sv))
-        if f in NUMERIC:
-            vals = sv[f].astype(float)
-            fig.add_scatter(x=eff, y=y, mode="markers", showlegend=False,
-                            marker=dict(size=5, color=vals.rank(pct=True), colorscale="RdBu_r",
-                                        cmin=0, cmax=1, opacity=0.75,
-                                        colorbar=dict(title="Input value", tickvals=[0, 1],
-                                                      ticktext=["Low", "High"], len=0.6)
-                                        if k == 0 else None, showscale=k == 0),
-                            customdata=np.c_[vals], hovertemplate=f"{X.FEATURE_LABELS[f]}: "
-                            "%{customdata[0]:.1f}<br>Effect: %{x:+.1f}%<extra></extra>")
-        else:
-            fig.add_scatter(x=eff, y=y, mode="markers", showlegend=False,
-                            marker=dict(size=5, color=SLATE, opacity=0.55),
-                            customdata=np.c_[sv[f].astype(str)],
-                            hovertemplate=f"{X.FEATURE_LABELS[f]}: %{{customdata[0]}}<br>"
-                            "Effect: %{x:+.1f}%<extra></extra>")
-    fig.add_vline(x=0, line_color="#334155")
-    fig.update_yaxes(tickvals=list(range(len(order))),
-                     ticktext=[X.FEATURE_LABELS[f] for f in order[::-1]], gridcolor="#f1f5f9")
-    fig.update_xaxes(title="Effect on the estimate (%), compared with the baseline",
-                     ticksuffix="%")
-    show(fig, 520, legend=False, title="SHAP summary: 300 real 2026 sales")
-    explain_text("Each dot is one sale. Position = how much that input pushed its estimate up "
-                 "(right) or down (left). Colour = the input's value (red high, blue low; "
-                 "grey = category such as town). Example: red dots for storey on the right "
-                 "mean higher floors pushed estimates up.")
-
-    st.markdown("### How one input's value relates to its effect")
-    pick = st.selectbox("Input", [f for f in order if f in NUMERIC],
-                        format_func=X.FEATURE_LABELS.get, key="dep")
-    fig = px.scatter(sv, x=pick, y=(np.exp(sv[f"shap_{pick}"]) - 1) * 100, color="flat_type",
-                     opacity=0.7, labels={pick: X.FEATURE_LABELS[pick], "y": "Effect (%)",
-                                          "flat_type": "Flat type"})
-    fig.add_hline(y=0, line_color="#94a3b8")
-    fig.update_yaxes(ticksuffix="%")
-    show(fig, 380)
-    explain_text("Shows the <b>direction</b> of the effect in the model: whether higher values "
-                 "of this input go with higher or lower estimates, and whether the pattern "
-                 "is a straight line or a curve.")
-
+        show(fig, 352, legend=False)
+        ui.explain("We mix up one detail between flats and see how much worse the estimates get. "
+                   "The more they get worse, the more the estimator relies on that detail.")
+        ui.more("We repeat the mixing 5 times. The thin lines show how much the result varies."
+                "<br><br><b>2025 sales</b> are ones it had not learned from. Sale date and the "
+                "price index show 0 there, because every 2025 date is later than the sales it "
+                "learned from, so it treats them all alike.<br><br><b>2017–2024 sales</b> cover "
+                "many years, so they show how much it relies on time. But it has already learned "
+                "from those sales.")
     a, b = st.columns(2)
     with a:
-        ct = R["cat_town"].sort_values("pct_effect")
-        fig = px.bar(ct, x="pct_effect", y="town", orientation="h",
-                     color=np.where(ct["pct_effect"] >= 0, "up", "down"),
-                     color_discrete_map={"up": TEAL, "down": RED},
-                     hover_data={"size": True}, labels={"pct_effect": "Average effect (%)",
-                                                        "town": "", "size": "Sales"})
-        fig.update_xaxes(ticksuffix="%")
-        show(fig, 620, legend=False, title="Average town effect")
-        explain_text("Hover to see how many of the 300 sampled sales are in each town. Towns "
-                     "with only 1–5 sales (e.g. Bukit Timah, Marine Parade, Central Area) give "
-                     "rough averages.")
+        st.markdown("### Details that tell us the same thing")
+        pg = perm[perm["kind"] == "group"]
+        singles = perm.set_index("columns")["mae_increase"]
+        rows = []
+        for _, r in pg.iterrows():
+            parts = r["columns"].split("+")
+            rows.append({"Details": " and ".join([
+                             words.DETAILS[parts[0]],
+                             *(in_sentence(words.DETAILS[c]) for c in parts[1:])]),
+                         "Scrambled together": money(r["mae_increase"]),
+                         "Scrambled one at a time, added up": money(sum(singles.get(c, 0)
+                                                                        for c in parts))})
+        st.table(pd.DataFrame(rows).set_index("Details"))
+        ui.explain("The numbers show how much the average miss grows. When two details are alike, "
+                   "scrambling one does less harm, because the estimator can use the other.")
     with b:
-        cf = R["cat_type"].sort_values("pct_effect")
-        fig = px.bar(cf, x="pct_effect", y="flat_type", orientation="h",
-                     color=np.where(cf["pct_effect"] >= 0, "up", "down"),
-                     color_discrete_map={"up": TEAL, "down": RED},
-                     hover_data={"size": True}, labels={"pct_effect": "Average effect (%)",
-                                                        "flat_type": "", "size": "Sales"})
-        fig.update_xaxes(ticksuffix="%")
-        show(fig, 320, legend=False, title="Average flat type effect")
-        explain_text("Average effect of the category itself, after floor area and other inputs "
-                     "are accounted for. A flat type effect near 0 means floor area already "
-                     "tells the model most of what flat type would. Groups with few sales in "
-                     "the 300-sale sample are less reliable.")
+        st.markdown("### Do these details and the price rise together?")
+        ui.explain("+1 means they always rise together, and 0 means no clear link. This looks at "
+                   "each "
+                   "detail alone, while our estimator looks at all of them together. Neither one "
+                   "proves what <b>causes</b> a price to change.")
+        c = R["corr"].copy()
+        c["rank"] = c["feature"].map({f: i + 1 for i, f in enumerate(gi["feature"])})
+        c["plain"] = c["feature"].map(words.DETAILS)
+        st.dataframe(c[["plain", "spearman_with_price", "rank"]], hide_index=True,
+                     width="stretch", column_config={
+                         "plain": "Detail",
+                         "spearman_with_price": number("Link with price in 2025", format="%.2f"),
+                         "rank": number(f"Importance to our estimator (1 to {len(gi)}, 1 is "
+                                        "highest)")})
 
-# ================================================================ individual
 
-with tabs[2]:
+def effect_on_each_sale() -> None:
+    sv = R["shap"]
+    order = R["gi"]["feature"].tolist()
+    a, b = st.columns(2)
+    with a:
+        st.markdown("### How did each detail change 300 real estimates?")
+        first = (np.exp(sv[f"shap_{order[0]}"]) - 1) * 100
+        ui.takeaway(f"{words.DETAILS[order[0]]} mattered most: it moved estimates by between "
+                    f"{first.min():+.0f}% and {first.max():+.0f}%.")
+        rng = np.random.default_rng(0)
+        fig = go.Figure()
+        for k, f in enumerate(order[::-1]):
+            eff = (np.exp(sv[f"shap_{f}"]) - 1) * 100
+            y = k + rng.uniform(-0.32, 0.32, len(sv))
+            if f in NUMERIC:
+                vals = sv[f].astype(float)
+                fig.add_scatter(x=eff, y=y, mode="markers", showlegend=False,
+                                marker=dict(size=5, color=vals.rank(pct=True),
+                                            colorscale=theme.c("low_high"),
+                                            cmin=0, cmax=1, opacity=0.75,
+                                            colorbar=dict(title="Value", tickvals=[0, 1],
+                                                          ticktext=["Low", "High"], len=0.6)
+                                            if k == 0 else None, showscale=k == 0),
+                                customdata=np.c_[[describe_input(f, v) for v in vals]],
+                                hovertemplate=f"{words.DETAILS[f]}: "
+                                "%{customdata[0]}<br>Change: %{x:+.1f}%<extra></extra>")
+            else:
+                fig.add_scatter(x=eff, y=y, mode="markers", showlegend=False,
+                                marker=dict(size=5, color=SLATE, opacity=0.55),
+                                customdata=np.c_[sv[f].astype(str)],
+                                hovertemplate=f"{words.DETAILS[f]}: %{{customdata[0]}}<br>"
+                                "Change: %{x:+.1f}%<extra></extra>")
+        fig.add_vline(x=0, line_color=theme.c("muted"))
+        fig.update_yaxes(title="Detail", tickvals=list(range(len(order))),
+                         ticktext=[words.DETAILS[f] for f in order[::-1]],
+                         gridcolor=theme.c("grid"))
+        fig.update_xaxes(title="Change in the estimate (%)", ticksuffix="%")
+        show(fig, 520, legend=False)
+        ui.explain("Each dot is one flat sold in 2026. Dots on the right were pushed up by that "
+                   "detail, and dots on the left were pushed down. Red means a high value, such "
+                   "as a "
+                   "high floor, and blue means a low one. Grey is for details without numbers, "
+                   "such "
+                   "as town.")
+    with b:
+        st.markdown("### Look at one detail")
+        pick = st.selectbox("Detail", [f for f in order if f in NUMERIC],
+                            format_func=words.DETAILS.get, key="dep")
+        effect = (np.exp(sv[f"shap_{pick}"]) - 1) * 100
+        link = sv[pick].astype(float).corr(effect, method="spearman")
+        low_word, high_word = {"time_index": ("Earlier", "later"),
+                               "lease_commence_year": ("Earlier", "later")}.get(
+                                   pick, ("Lower", "higher"))
+        ui.takeaway(f"{high_word.capitalize()} values usually pushed the estimate up." if link > 0.3
+                    else f"{high_word.capitalize()} values usually pushed the estimate down."
+                    if link < -0.3 else
+                    f"There is no simple rule here: {low_word.lower()} and {high_word} values "
+                    "could "
+                    "both push the estimate up or down.")
+        x_axis = sv[pick]
+        if pick == "time_index":  # months since January 2017, shown as dates
+            x_axis = [pd.Timestamp(year=F.MODEL_START_YEAR + int(v) // 12, month=int(v) % 12 + 1,
+                                   day=1) for v in sv[pick]]
+        fig = px.scatter(sv.assign(value=x_axis, effect=effect), x="value", y="effect",
+                         color="flat_type", opacity=0.7,
+                         labels={"value": UNITS.get(pick, words.DETAILS[pick]),
+                                 "effect": "Change in the estimate (%)", "flat_type": "Flat type"})
+        fig.add_hline(y=0, line_color=SLATE)
+        fig.update_yaxes(ticksuffix="%")
+        show(fig, 444)
+        ui.explain("Each dot is one of the same 300 flats. Above the line, this detail pushed the "
+                   "estimate up. Below it, down.")
+    a, b = st.columns(2)
+    for col, data, name, field, height in (
+            (a, R["cat_town"], "town", "town", 640), (b, R["cat_type"], "flat type",
+                                                      "flat_type", 360)):
+        with col:
+            st.markdown(f"### Average effect of the {name}")
+            d = data.sort_values("pct_effect")
+            up, down = d.iloc[-1], d.iloc[0]
+            ui.takeaway(f"{display_name(up[field])} pushed estimates up the most "
+                        f"({up['pct_effect']:+.0f}%) and {display_name(down[field])} down the most "
+                        f"({down['pct_effect']:+.0f}%).")
+            fig = px.bar(d, x="pct_effect", y=field, orientation="h",
+                         color=np.where(d["pct_effect"] >= 0, "up", "down"),
+                         color_discrete_map={"up": TEAL, "down": RED},
+                         hover_data={"size": True},
+                         labels={"pct_effect": "Average change in the estimate (%)",
+                                 field: name.capitalize(), "size": "Flats"})
+            fig.update_xaxes(ticksuffix="%")
+            fig.update_yaxes(categoryorder="array", categoryarray=d[field].astype(str).tolist())
+            show(fig, height, legend=False)
+    ui.explain("Some groups have only a few of the 300 flats. For example, Bukit Timah, Marine "
+               "Parade and Central Area have 1–5 each, so their averages are rough. The flat type "
+               "effect is small because the size of the flat already tells the estimator most of "
+               "it.")
+
+
+def explain_one_flat() -> None:
     examples = R["examples"]
-    mode = st.segmented_control("Choose a flat", ["Worked examples", "Any 2026 sale"],
-                                default="Worked examples", key="mode") or "Worked examples"
-    if mode == "Worked examples":
-        name = st.selectbox("Example", [e["example"] for e in examples], key="ex")
+    mode = st.segmented_control("Choose a flat", ["Examples", "Any 2026 sale"],
+                                default="Examples", key="mode") or "Examples"
+    if mode == "Examples":
+        name = st.selectbox("Example", [e["example"] for e in examples], key="ex",
+                            format_func=lambda e: EXAMPLES.get(e, e))
         e = next(x for x in examples if x["example"] == name)
         row = {**e["inputs"]}
         actual, month = e["actual_price"], e["month"]
@@ -335,10 +319,12 @@ with tabs[2]:
         test = load_test()
         c1, c2, c3 = st.columns(3)
         town = c1.selectbox("Town", sorted(test["town"].unique()), key="t_town",
-                            index=sorted(test["town"].unique()).index("TAMPINES"))
+                            index=sorted(test["town"].unique()).index("TAMPINES"),
+                            format_func=display_name)
         types = sorted(test.loc[test["town"] == town, "flat_type"].unique())
         ftype = c2.selectbox("Flat type", types, key="t_type",
-                             index=types.index("4 ROOM") if "4 ROOM" in types else 0)
+                             index=types.index("4 ROOM") if "4 ROOM" in types else 0,
+                             format_func=display_name)
         cand = test[(test["town"] == town) & (test["flat_type"] == ftype)].reset_index(drop=True)
         k = c3.number_input(f"Sale number (1–{len(cand)})", 1, len(cand), 1, key="t_k") - 1
         r = cand.iloc[int(k)]
@@ -347,31 +333,36 @@ with tabs[2]:
         actual, month = float(r["resale_price"]), r["month"].strftime("%Y-%m")
 
     res = explain_row(json.dumps(row, sort_keys=True))
-    steps = pd.DataFrame(res["steps"])
-    c1, c2, c3, c4 = st.columns(4)
-    kpi(c1, "Starting point (baseline)", money(res["base"]), "average estimate, reference flats")
-    kpi(c2, "Model estimate", money(res["pred"]), f"sale registered {month}")
-    kpi(c3, "Actual price", money(actual),
-        f"estimate {(res['pred'] / actual - 1) * 100:+.1f}% vs actual")
-    kpi(c4, "Check: adds up", "✓" if res["check"] < 1e-6 else "✗",
-        "baseline + all effects = estimate")
+    steps = words.label_steps(pd.DataFrame(res["steps"]))
+    gap = (res["pred"] / actual - 1) * 100
+    ui.facts([
+        ("Starting point", money(res["base"]), "average estimate for 100 past sales"),
+        ("Our estimate", money(res["pred"]), f"for a sale in {pd.Timestamp(month):%B %Y}"),
+        ("Real price", money(actual),
+         f"our estimate was {abs(gap):.1f}% too {'high' if gap > 0 else 'low'}"),
+        ("Do the steps add up?", "✓ Yes" if res["check"] < 1e-6 else "✗ No",
+         "starting point + every step = our estimate"),
+    ])
 
-    labels = ["Baseline"] + steps["label"].tolist() + ["Estimate"]
+    st.markdown("### How the estimate is built, step by step")
+    top = steps.loc[steps["dollar_effect"].abs().idxmax()]
+    ui.takeaway(f"{top['label']} made the biggest difference: about "
+                f"{money(abs(top['dollar_effect']))} "
+                f"{'up' if top['dollar_effect'] > 0 else 'down'}.")
+    labels = ["Starting point"] + steps["label"].tolist() + ["Our estimate"]
     fig = go.Figure(go.Waterfall(
         x=labels, measure=["absolute"] + ["relative"] * len(steps) + ["total"],
         y=[res["base"]] + steps["dollar_effect"].tolist() + [0],
         text=[money(res["base"])] + [f"{v:+,.0f}" for v in steps["dollar_effect"]]
         + [money(res["pred"])], textposition="outside",
         increasing=dict(marker_color=TEAL), decreasing=dict(marker_color=RED),
-        totals=dict(marker_color=BLUE), connector=dict(line=dict(color="#cbd5e1"))))
+        totals=dict(marker_color=BLUE), connector=dict(line=dict(color=SLATE))))
     lo = min(res["base"], res["pred"], res["base"] + steps["dollar_effect"].cumsum().min())
     hi = max(res["base"], res["pred"], res["base"] + steps["dollar_effect"].cumsum().max())
-    fig.update_yaxes(range=[lo * 0.85, hi * 1.1], **SGD)
-    show(fig, 460, legend=False, title="How the estimate is built, step by step")
-    explain_text("Start from the baseline (the model's average estimate for a reference "
-                 "sample of 2017–2025 sales). Each bar shows how one input moved the estimate "
-                 "for this flat: green up, red down. The steps add up exactly to the final "
-                 "estimate. Largest effects come first.")
+    fig.update_yaxes(range=[lo * 0.85, hi * 1.1], title="Price (Singapore dollars)", **SGD)
+    fig.update_xaxes(title="Detail of the flat")
+    show(fig, 460, legend=False)
+    ui.explain("Green bars push the estimate up and red bars push it down, biggest first.")
 
     up = steps[steps["dollar_effect"] > 0]
     down = steps[steps["dollar_effect"] < 0]
@@ -380,136 +371,168 @@ with tabs[2]:
         items = []
         for _, r in df.iterrows():
             value = describe_input(r["feature"], row[r["feature"]])
+            sign = "+" if r["dollar_effect"] > 0 else "−"
             items.append(f"<li><span class='{cls}'>{r['label']}</span> ({value}): "
-                         f"{r['pct_effect']:+.1f}% ({r['dollar_effect']:+,.0f})</li>")
+                         f"{r['pct_effect']:+.1f}%, about {sign}\\${abs(r['dollar_effect']):,.0f}"
+                         "</li>")
         return "".join(items)
 
     a, b = st.columns(2)
-    a.markdown("**Raised the estimate**<ul>" + (lines(up, "factor-up") or "<li>None</li>")
+    a.markdown("**Pushed the estimate up**<ul>" + (lines(up, "factor-up") or "<li>Nothing</li>")
                + "</ul>", unsafe_allow_html=True)
-    b.markdown("**Lowered the estimate**<ul>" + (lines(down, "factor-down") or "<li>None</li>")
+    b.markdown("**Pushed the estimate down**<ul>" + (lines(down, "factor-down")
+                                                     or "<li>Nothing</li>")
                + "</ul>", unsafe_allow_html=True)
-    note("These effects describe how <b>the model</b> arrived at its estimate, compared with "
-         "an average reference flat. They are not guaranteed real-world price differences. "
-         "Changing one input in reality (e.g. a higher floor) may not change the price by "
-         "exactly this amount.", "caution")
+    ui.note("These steps show how <b>our estimator</b> reached its answer. They are not promises "
+            "about real prices: a higher floor, for example, may not change a real price by "
+            "exactly this amount.", "caution")
     if row.get("lease_commence_year", 0) > 2021:
-        note("This flat's lease started after 2021, newer than any flat in the training data. "
-             "The model has to guess from older flats, so this estimate is less reliable.",
-             "caution")
+        ui.note("This flat's lease began after 2021, later than any flat our estimator learned "
+                "from. It has to guess from older flats, so this estimate is less reliable.",
+                "caution")
 
-# ================================================================ overlap
 
-with tabs[3]:
-    ov = R["overlap"]
-    piv = ov.pivot(index="feature_set", columns="validation_year", values="mae")
-    piv = piv.loc[ov["feature_set"].drop_duplicates()]
-    long = piv.reset_index().melt(id_vars="feature_set", var_name="year", value_name="mae")
-    long["year"] = long["year"].astype(str)
-    fig = px.bar(long, x="feature_set", y="mae", color="year", barmode="group",
-                 color_discrete_sequence=[SLATE, TEAL, AMBER],
-                 labels={"feature_set": "", "mae": "Validation MAE (SGD)", "year":
-                         "Validation year"})
-    fig.update_yaxes(**SGD)
-    show(fig, 400, title="Does removing an overlapping input help? (lower is better)")
-    explain_text("Each model was trained only on years before the validation year (e.g. "
-                 "2017–2022 → tested on 2023). The 2026 test year was not used.")
+def details_that_overlap() -> None:
+    ov = R["overlap"].assign(plain=lambda d: d["feature_set"].map(SETS).fillna(d["feature_set"]))
+    piv = ov.pivot(index="plain", columns="validation_year", values="mae")
+    piv = piv.loc[ov["plain"].drop_duplicates()]
     base = piv.iloc[0]  # first row = the selected model
-    tbl = pd.DataFrame({f"{y} MAE": piv[y].map(money) for y in piv.columns})
-    tbl["Average change vs original"] = [f"{((piv.loc[i] / base - 1) * 100).mean():+.1f}%"
-                                         for i in piv.index]
-    st.table(tbl)
+    change = ((piv / base - 1) * 100).mean(axis=1)
+    a, b = st.columns([1.2, 1])
+    with a:
+        st.markdown("### Should we leave out a detail that repeats another?")
+        worst = change.idxmax()
+        ui.takeaway(f"{worst}: the average miss grew by {change[worst]:.1f}%, the worst result. "
+                    "Lower bars are better.")
+        long = piv.reset_index().melt(id_vars="plain", var_name="year", value_name="mae")
+        long["year"] = long["year"].astype(str)
+        fig = px.bar(long, x="plain", y="mae", color="year", barmode="group",
+                     color_discrete_sequence=[SLATE, TEAL, AMBER],
+                     labels={"plain": "Details used", "mae": "Average miss (Singapore dollars)",
+                             "year": "Tested on"})
+        fig.update_yaxes(**SGD)
+        show(fig, 420)
+        ui.explain("Each version learned only from years before the one it was tested on. For "
+                   "example, "
+                   "the 2023 test learned from 2017–2022. The final 2026 check was not used here.")
+    with b:
+        tbl = pd.DataFrame({f"Average miss in {y}": piv[y].map(money) for y in piv.columns})
+        tbl["Change from the version we use"] = [f"{v:+.1f}%" for v in change]
+        tbl.index.name = "Details used"
+        st.table(tbl)
     oi = S["overlap_info"]
     a, b = st.columns(2)
     with a:
         r2 = oi["remaining_lease_from_lease_start_and_date"]
-        note(f"<b>Remaining lease vs lease start year:</b> remaining lease can be calculated "
-             f"from lease start year and sale date with R² = {r2['r2']:.4f} (average gap "
-             f"{r2['mae_years']:.2f} years). They carry almost the same information.")
+        ui.note("<b>Years left and the year the lease began:</b> we can work out the years left "
+                "from the year the lease began and the sale date, on average to within "
+                f"{r2['mae_years']:.2f} years. They tell us almost the same thing.")
     with b:
         fa = oi["flat_type_from_floor_area"]
-        note(f"<b>Flat type vs floor area:</b> floor area alone identifies the flat type for "
-             f"{fa['accuracy_2025'] * 100:.1f}% of 2025 sales (vs "
-             f"{fa['majority_class_accuracy_2025'] * 100:.1f}% by always guessing the most "
-             "common type). They overlap strongly but not completely.")
+        ui.note("<b>Flat type and size:</b> from the size alone, we can tell the flat type of "
+                f"{fa['accuracy_2025'] * 100:.1f}% of flats sold in 2025. Always guessing the most "
+                f"common type is right {fa['majority_class_accuracy_2025'] * 100:.1f}% of the "
+                "time. They tell us much of the same thing, but not all of it.")
+    st.markdown("### Usual size of each flat type")
     st.dataframe(R["areas"], hide_index=True, width="stretch", column_config={
         "flat_type": "Flat type",
-        "p5_sqm": st.column_config.NumberColumn("5th pct sqm", format="%.0f"),
-        "median_sqm": st.column_config.NumberColumn("Median sqm", format="%.0f"),
-        "p95_sqm": st.column_config.NumberColumn("95th pct sqm", format="%.0f")})
+        "p5_sqm": number("Only 5% are smaller than (square metres)", format="%.0f"),
+        "median_sqm": number("Median size (square metres)", format="%.0f"),
+        "p95_sqm": number("Only 5% are larger than (square metres)", format="%.0f")})
 
-# ================================================================ limitations
 
-with tabs[4]:
-    st.markdown(
+def limits() -> None:
+    st.container(key="reading_limits").markdown(
         """
-        ### When estimates are less reliable
-        **Very new flats.** The training data has no flats with a lease start after 2021.
-        Tree-based models cannot extend a pattern beyond what they have seen: for a 2022 flat,
-        the model treats "lease start year" like the newest flats it knows. New Bedok flats
-        (lease start 2022) sold in 2026 were typically estimated about 16% too low, and more
-        than a third were over 20% too low.
+        ### When to trust an estimate less
+        **Very new flats.** Our estimator has not learned from any flat with a lease that began
+        after 2021. It treats newer flats like the newest ones it knows. New Bedok flats (lease
+        began 2022) sold in 2026 were typically estimated about 16% too low, and more than a third
+        were over 20% too low.
 
-        **Rare or unusual flats.** Terrace, multi-generation, 1-room and some special flat
-        models have only a few sales each year. With few examples, the model cannot learn their
-        prices well, and their errors are larger.
+        **Rare flats.** Terrace, multi-generation, 1-room and some special flats have only a few
+        sales each year, so there is little to learn from and the misses are larger.
 
-        **Changing market conditions.** The model learns price levels from past sales plus the
-        sale date and the previous quarter's price index. When the market turns quickly, the
-        model reacts late: in fast-rising years (2021, 2022, 2024) it estimated too low.
+        **When prices move fast.** The estimator learns from past sales, the sale date and last
+        quarter's price index, so it is slow to catch up. In 2021, 2022 and 2024, when prices rose
+        fast, its estimates were too low.
 
-        **Not an official valuation.** An estimate is a statistical summary of similar past
-        sales. It does not inspect the flat, its condition, renovation, view, facing, exact
-        location within the town or nearby amenities, which a professional valuation considers.
-        HDB's official valuation process is separate and may differ.
+        **It is not an official valuation.** It does not see the flat's condition, renovation, view,
+        direction, exact address or what is nearby. HDB's valuation process is separate and may
+        give a different answer.
 
-        ### About the explanations themselves
-        - SHAP explains **the model**, not the housing market. It shows what the model relies
-          on, not what causes prices.
-        - Effects are measured against a **baseline** (a reference sample of 100 sales from
-          2017–2025). A different reference gives somewhat different numbers; the check below
-          shows how much.
-        - Inputs that overlap (e.g. lease start year and remaining lease) can **share credit**
-          in ways that are not unique.
+        ### About these explanations
+        - They explain **our estimator**, not the housing market. They do not show what causes
+          prices.
+        - Each step is measured from a starting point: 100 past sales. Other sales would give
+          slightly different numbers.
+        - When two details tell us the same thing, they share the credit, and there is more than one
+          fair way to split it.
         """)
     stab = S["checks"]["background_stability"]
-    note(f"<b>Stability check:</b> with a different, larger reference sample (300 sales), effects "
-         f"changed by {stab['mean_abs_diff_pct_points']:.2f} percentage points on average, "
-         f"and the most important input stayed the same for "
-         f"{stab['same_top_input_share'] * 100:.0f}% of flats.")
+    ui.note(f"<b>We checked this.</b> With 300 different past sales as the starting point, the "
+            f"effects changed by {stab['mean_abs_diff_pct_points']:.2f} percentage points on "
+            "average. The most important detail stayed the same for "
+            f"{stab['same_top_input_share'] * 100:.0f}% of the {stab['rows']} flats we tested.")
 
-# ================================================================ how it works
 
-with tabs[5]:
-    bm, ck = S["benchmark"], S["checks"]
-    c1, c2, c3, c4 = st.columns(4)
-    kpi(c1, "Combinations checked", f"{bm['combinations']}",
-        f"2^{bm['inputs']} on/off mixes of {bm['inputs']} inputs")
-    kpi(c2, "Model calls per flat", f"{bm['model_evaluations_per_row']:,}",
-        f"× {bm['background_size']} reference flats")
-    kpi(c3, "Time per flat", f"{bm['seconds_per_row']:.2f} s",
-        "last report run; ~0.4 s when the PC is idle; cached")
-    kpi(c4, "Largest add-up error", f"{ck['max_additivity_error_log']:.1e}",
-        "log scale, over 300 flats")
-    st.markdown(
-        """
-        ### Custom exact SHAP
-        The standard `shap` library could not be loaded on this computer (Windows Smart App
-        Control blocks one of its dependencies), so SHAP values are calculated directly by
-        `hdb.explain.ExactShapley`:
+def how_it_works() -> None:
+    bm = S["benchmark"]
+    st.container(key="reading_how").markdown(
+        f"""
+        ### How we share out the credit
+        Imagine {bm['inputs']} people carrying a table. How much did each one help? You could try
+        every possible team and see what changes when one person joins. We do the same with the
+        {bm['inputs']} details of a flat.
 
-        1. Take the flat to explain and a **reference sample** of 100 past sales.
-        2. For every combination of the inputs (**256** for the 8 inputs), mix the flat's values
-           (for inputs in the combination) with each reference flat's values (for the rest),
-           and average the model's estimates.
-        3. Each input's SHAP value is the weighted average change when that input is switched
-           to the flat's value, over all combinations (the Shapley formula).
-        4. **Check:** baseline + all SHAP values = model estimate, exactly.
+        1. Start from the average estimate for {bm['background_size']} past sales.
+        2. Try every mix of the {bm['inputs']} details, {bm['combinations']} in all. Each mix uses
+           some details from this flat and the rest from the past sales.
+        3. For each detail, take the average change when it switches to this flat's value.
+        4. Check that the starting point plus every step equals the estimate exactly.
 
-        The model predicts the **logarithm** of the price, so SHAP values add up on that scale.
-        Each value is shown as a % effect (exp(value) − 1). Dollar steps apply these effects
-        one after another, largest first, so they add up exactly to the estimate.
-
-        **Verified** against hand-calculated answers and a brute-force calculation over every
-        possible ordering of inputs (tests in `tests/test_explain.py`).
+        We tested this against answers worked out by hand.
         """)
+    ui.facts([
+        ("Mixes we try for each flat", f"{bm['combinations']}",
+         f"every on or off choice of {bm['inputs']} details"),
+        ("Estimates we make for each flat", f"{bm['model_evaluations_per_row']:,}",
+         f"{bm['combinations']} mixes × {bm['background_size']} past sales"),
+    ])
+    with st.expander("Technical names"):
+        ui.explain(
+            f"<b>{words.SHAP}</b>: {words.SHAP_MEANING}. We work out the exact values with our own "
+            "code (<code>hdb.explain.ExactShapley</code>), not the usual <code>shap</code> "
+            "library, because that library could not be loaded on the computer used to build "
+            "this.<br>"
+            "<b>Gradient Boosting</b>: the method behind our estimator. It builds many small "
+            "decision trees, each one correcting the last.<br>"
+            "<b>Baseline</b>: the starting point.<br>"
+            "<b>Global importance</b>: what matters most.<br>"
+            "<b>Permutation importance</b>: what happens if we scramble one detail.<br>"
+            "<b>Spearman correlation</b>: whether two things rise and fall in the same order.<br>"
+            f"<b>{words.MAE}</b>: {words.MAE_MEANING}.<br>"
+            "<b>Log scale</b>: the estimator learns the logarithm of the price, so the effects are "
+            "percentages. The dollar steps apply them one after another, largest first.")
+
+
+PARTS = {
+    "What matters most": what_matters_most,
+    "Effect on each sale": effect_on_each_sale,
+    "Explain one flat": explain_one_flat,
+    "Details that overlap": details_that_overlap,
+    "Limits": limits,
+    "How it works": how_it_works,
+}
+with ui.full():
+    st.container(key="intro").caption(
+        f"Our estimator uses {len(S['model']['inputs'])} details of a flat and learned from sales "
+        "in 2017–2025. **Starting point:** the average estimate for 100 of those flats, picked at "
+        f"random: {money(S['checks']['baseline_price'])}. This page shows how **our estimator** "
+        "reaches a price. It does not prove what causes real prices, and estimates are not HDB "
+        "valuations.")
+    tabs = st.tabs(list(PARTS), key="reason_tab", on_change="rerun")
+    for tab, draw in zip(tabs, PARTS.values(), strict=True):
+        if tab.open:  # only the open part is worked out
+            with tab:
+                draw()

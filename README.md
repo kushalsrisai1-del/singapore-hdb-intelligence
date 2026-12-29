@@ -26,26 +26,26 @@ asks:
 
 ## What it does
 
-Nine main pages, opened from the sidebar menu, no login (plus About, Privacy Policy and Terms
-and Conditions):
+Nine main pages, opened from the menu at the top, no login (plus About, Privacy and Terms).
+The app uses plain words; technical names are in closed sections on the two "How it works" pages:
 
 | Page | Contents |
 |---|---|
 | **Home** | What the project does, short descriptions of the main pages, a rule-based summary of the latest month, and data freshness |
-| **Price estimator** | Enter town, flat type, flat model, floor area, storey, lease start year and sale month. You get an estimate, a likely range, the main reasons (exact SHAP), warnings for unusual flats, and the closest recent real sales with where the estimate sits among them |
-| **Affordability** | Enter a budget to see which towns and flat types fit, from the last 12 months of sales |
-| **Market dashboard** | Price trends 1990–2026, town map and rankings, flat types, price drivers with like-for-like comparisons, and data-quality notes |
-| **Lease decay** | How price per sqm differs as the remaining lease gets shorter: same town, flat type and quarter, also allowing for floor and size |
+| **Estimate a price** | Enter town, flat type, flat model, floor area, storey, lease start year and sale month. You get an estimate, a likely range, the main reasons (exact SHAP), warnings for unusual flats, and the closest recent real sales with where the estimate sits among them |
+| **What can I afford?** | Enter a budget to see which towns and flat types fit, from the last 12 months of sales |
+| **Price trends** | Price trends 1990–2026, town map and rankings, flat types, price drivers with like-for-like comparisons, and data-quality notes |
+| **Lease left on a flat** | How price per sqm differs as the remaining lease gets shorter: same town, flat type and quarter, also allowing for floor and size |
 | **Million-dollar flats** | Flats resold for $1,000,000 or more: count and share over time, and a map by town |
-| **Model evaluation** | The current 8-input model compared with its earlier 9-input version, Random Forest, Linear Regression and a simple baseline; errors by town, flat type and year |
-| **Model explanations** | For the selected 8-input model: global importance (SHAP and permutation), SHAP summary, step-by-step explanation of any 2026 sale |
-| **Interactive Explorer** | Apache ECharts views: zoomable price trend, town × flat type price-per-sqm heatmap and town ranking ([details](docs/echarts_page.md)) |
+| **How accurate is it?** | The current 8-input model compared with its earlier 9-input version, Random Forest, Linear Regression and a simple baseline; errors by town, flat type and year |
+| **How the price is worked out** | For the selected 8-input model: global importance (SHAP and permutation), SHAP summary, step-by-step explanation of any 2026 sale |
+| **Compare towns** | Apache ECharts views: zoomable price trend, town × flat type price-per-sqm heatmap and town ranking ([details](docs/echarts_page.md)) |
 
-| Home | Market dashboard |
+| Home | Price trends |
 |---|---|
-| ![Home](docs/images/home.jpg) | ![Market dashboard](docs/images/market.jpg) |
+| ![Home](docs/images/home.jpg) | ![Price trends](docs/images/market.jpg) |
 
-| Model evaluation | Model explanations |
+| How accurate is it? | How the price is worked out |
 |---|---|
 | ![Model evaluation: five models compared on unseen 2026 sales](docs/images/evaluation.jpg) | ![Model explanations: SHAP and permutation importance](docs/images/explanations.jpg) |
 | The current 8-input model and four others on unseen 2026 sales (complete months, Jan–Nov) | Global SHAP and permutation importance for the selected 8-input model |
@@ -94,7 +94,7 @@ flowchart TB
     end
     subgraph APP["Streamlit app · 9 main pages including Home, no login"]
         direction LR
-        A0["Home"] ~~~ A1["Price\nestimator"] ~~~ A6["Affordability\nLease decay\nMillion-dollar"] ~~~ A2["Market\ndashboard"] ~~~ A3["Model\nevaluation"] ~~~ A4["Model\nexplanations"] ~~~ A5["Interactive\nExplorer"]
+        A0["Home"] ~~~ A1["Estimate\na price"] ~~~ A6["What can I afford?\nLease left on a flat\nMillion-dollar flats"] ~~~ A2["Price\ntrends"] ~~~ A3["How accurate\nis it?"] ~~~ A4["How the price\nis worked out"] ~~~ A5["Compare\ntowns"]
     end
     subgraph GHA["GitHub Actions (automation)"]
         direction LR
@@ -105,9 +105,9 @@ flowchart TB
     ML -->|"model, explanations"| APP
 ```
 
-The Market dashboard, the Interactive Explorer and the analysis (EDA) read the processed data
-directly; the Price estimator and Model explanations use the selected 8-input model. Home,
-Affordability, Lease decay and Million-dollar flats read only small summary files (under 50 KB
+Price trends, Compare towns and the analysis (EDA) read the processed data
+directly; Estimate a price and How the price is worked out use the selected 8-input model. Home,
+What can I afford?, Lease left on a flat and Million-dollar flats read only small summary files (under 50 KB
 in total), rebuilt and checked with every data update. CI only
 reads the repository; the monthly update is the only automated job that changes data files.
 
@@ -176,14 +176,14 @@ python -m hdb.train             # model experiments and comparison (~5 min)
 python -m hdb.selection         # selected 8-input model; the 2026 test runs once only
 python -m hdb.explain_report    # SHAP explanations (~6 min)
 python -m hdb.update            # check data.gov.sg for new data (safe, validated)
-pytest                          # 231 tests, no network needed
+pytest                          # 293 tests, no network needed
 ```
 
 ## Project structure
 
 ```
 app/            streamlit_app.py (entry, Home) + estimator, affordability, market, lease,
-                million-dollar, Interactive Explorer (ECharts), evaluation and
+                million-dollar, compare towns (ECharts), accuracy and
                 explanation pages; about, privacy and terms pages
 src/hdb/        ingest, clean, validate, summaries, pipeline,
                 update                                          (data)
@@ -192,7 +192,7 @@ src/hdb/        ingest, clean, validate, summaries, pipeline,
                 model_results                                   (machine learning)
                 explain, explain_report                         (explainable AI)
                 predict, estimator                              (prediction interface)
-tests/          231 tests (unit, end-to-end, app workflow, leakage, SHAP, safe updates)
+tests/          293 tests (unit, end-to-end, app workflow, leakage, SHAP, safe updates)
 data/processed/ cleaned data used by the app (raw downloads are not committed)
 models/selected/ the production model (4.8 MB)
 reports/        quality reports, figures, model and explanation results
@@ -208,7 +208,7 @@ docs/           detailed documentation (below)
 | Data sources and licence | [data_sources.md](docs/data_sources.md) |
 | Data pipeline | [data_pipeline.md](docs/data_pipeline.md) |
 | Analysis findings | [eda_findings.md](docs/eda_findings.md) |
-| Interactive Explorer (ECharts) | [echarts_page.md](docs/echarts_page.md) |
+| Compare towns (ECharts) | [echarts_page.md](docs/echarts_page.md) |
 | Machine learning | [modelling.md](docs/modelling.md), [model_selection.md](docs/model_selection.md), [experiment_remaining_lease.md](docs/experiment_remaining_lease.md) |
 | Explainable AI | [explainability.md](docs/explainability.md) |
 | Prediction interface | [prediction_interface.md](docs/prediction_interface.md), [prediction_form_requirements.md](docs/prediction_form_requirements.md) |

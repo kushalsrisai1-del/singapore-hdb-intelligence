@@ -52,3 +52,23 @@ def ds_1990s():
 @pytest.fixture
 def ds_2017():
     return get_dataset("resale_2017_onwards")
+
+
+TAB_KEYS = ("closer_tab", "accuracy_tab", "reason_tab")
+
+
+def html(at) -> str:
+    """All text the app draws as HTML."""
+    return " ".join(h.proto.body for h in at.get("html"))
+
+
+def every_part(at):
+    """The page once for each of its tabs: only the open tab is worked out."""
+    labels = [t.label for t in at.tabs]
+    yield at
+    key = next((k for k in TAB_KEYS if k in at.session_state), None)
+    for label in labels[1:]:
+        at.session_state[key] = label
+        at.run()
+        assert not at.exception, label
+        yield at

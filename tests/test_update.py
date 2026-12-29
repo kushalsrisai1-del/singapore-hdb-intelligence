@@ -97,8 +97,10 @@ def test_genuinely_new_sales_are_published_and_logged(env):
     assert entry["rows_after"] == len(before) + 1
     assert set(entry["files_changed"]) == {config.RESALE_RECENT_FILE, "data_quality.json",
                                            "data_manifest.json", *summaries.FILES.values()
-                                           } - {summaries.FILES[summaries.MILLION]}
-    # (the new sale is below $1,000,000, so the million-dollar file is rightly unchanged)
+                                           } - {summaries.FILES[summaries.MILLION],
+                                                summaries.FILES[summaries.FORM]}
+    # (the new sale is below $1,000,000 and later than the years the estimator learned from,
+    # so the million-dollar file and the choices in its form are rightly unchanged)
     tables = {name: summaries.load(name, env["processed_dir"]) for name in summaries.FILES}
     summaries.check(tables, eda.load_resale(env["processed_dir"]))  # they match the new sales
     assert (env["processed_dir"] / config.RESALE_HISTORY_FILE).read_bytes() == history

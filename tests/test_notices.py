@@ -13,6 +13,8 @@ APP_DIR = config.PROJECT_ROOT / "app"
 sys.path.insert(0, str(APP_DIR))
 import notices  # noqa: E402
 
+from .conftest import html  # noqa: E402
+
 NON_AFFILIATION = (
     "Independent student project. Not affiliated with or endorsed by HDB or any government "
     "agency. Estimates are not official valuations.")
@@ -40,9 +42,10 @@ def _run(name: str):
 
 
 def _assert_notices_once(at) -> None:
-    captions = [c.value for c in at.caption]
-    assert captions.count(NON_AFFILIATION) == 1
-    assert captions.count(notices.attribution(notices.access_date())) == 1
+    text = html(at)
+    assert text.count(NON_AFFILIATION) == 1
+    assert text.count("Contains information from the HDB Resale Flat Prices datasets") == 1
+    assert text.count(f'<a href="{notices.LICENCE_URL}">') == 1
 
 
 def _write_manifest(path, *stamps):
@@ -88,24 +91,31 @@ def test_notices_survive_a_page_that_stops_early_in_the_full_app():
     at.switch_page("eda_app.py").run()
     at.slider(key="f_years").set_value((1990, 1990)).run()
     at.multiselect(key="f_types").set_value(["MULTI-GENERATION"]).run()
-    assert any("No transactions match" in w.value for w in at.warning)  # st.stop() reached
+    assert any("No sales match" in w.value for w in at.warning)  # st.stop() reached
     _assert_notices_once(at)
 
 
 @needs_data
 def test_estimator_run_on_its_own_shows_notices_before_and_after_estimate():
-    at = _run("estimator_app.py")  # this first view ends in st.stop()
+    at = _run("estimator_app.py")
     _assert_notices_once(at)
     at.button(key="go").click().run()
     assert not at.exception
     _assert_notices_once(at)
 
 
-def test_home_privacy_wording():
+def test_about_page_privacy_wording():
     at = _run("streamlit_app.py")
-    text = " ".join(m.value for m in at.markdown)
+    at.switch_page("about_page.py").run()
+    text = " ".join(" ".join(m.value for m in at.markdown).split())
     assert PRIVACY in text
     assert "does not collect any personal data" not in text
+
+
+def test_footer_links_to_the_information_pages():
+    links = [e.proto.label for e in _run("streamlit_app.py").get("page_link")]
+    assert [links.count(name) for name in ("About", "Terms")] == [1, 1]
+    assert links.count("Privacy") == 2  # also in the cookie line
 
 
 def _cookie_notices(at) -> int:
@@ -127,7 +137,8 @@ def test_cookie_notice_shows_until_ok_then_stays_closed_on_other_pages():
 def test_cookie_notice_offers_no_decline_because_the_app_cannot_block_host_cookies():
     at = _run("streamlit_app.py")
     assert [b.label for b in at.button] == ["OK"]
-    assert "cannot switch off" in notices.COOKIE_NOTICE
+    assert "uses cookies" in notices.COOKIE_NOTICE
+    assert len(notices.COOKIE_NOTICE) < 80  # one slim line; the Privacy page has the details
 
 
 @needs_data

@@ -66,6 +66,31 @@ def form_options(data: pd.DataFrame, metadata: dict) -> FormOptions:
     )
 
 
+def form_options_from_summary(form: pd.DataFrame, latest_month: pd.Timestamp, metadata: dict
+                              ) -> FormOptions:
+    """The same choices and defaults as `form_options`, from the small summary file."""
+    def part(kind: str) -> pd.DataFrame:
+        return form[form["kind"] == kind]
+
+    cats, design, lease = metadata["categories"], part("design"), part("lease")
+    counts = {(r.flat_type, r.name_): int(r.value)
+              for r in design.rename(columns={"name": "name_"}).itertuples()}
+    models_by_type = {ft: sorted(m for t, m in counts if t == ft) for ft in cats["flat_type"]}
+    return FormOptions(
+        towns=list(cats["town"]),
+        flat_types=list(cats["flat_type"]),
+        models_by_type={t: m for t, m in models_by_type.items() if m},
+        combo_counts=counts,
+        storey_ranges=part("storey")["name"].tolist(),
+        area_stats=part("size").pivot(index="flat_type", columns="name", values="value")[
+            ["p5", "median", "p95"]],
+        lease_median=dict(zip(lease["flat_type"], lease["value"].round().astype(int),
+                              strict=True)),
+        max_lease_in_training=int(metadata["lease_commence_year_range_in_training"][1]),
+        latest_month=pd.Timestamp(latest_month),
+    )
+
+
 _SPECIAL_WORDS = {"DBSS": "DBSS", "S1": "S1", "S2": "S2", "3GEN": "3Gen"}
 
 
@@ -96,26 +121,27 @@ def input_warnings(details: FlatDetails, opts: FormOptions) -> list[str]:
     out = []
     if details.lease_commence_year > opts.max_lease_in_training:
         out.append(
-            f"This flat's lease started in {details.lease_commence_year}, after the newest flats "
-            f"in the training data ({opts.max_lease_in_training}). The model has never seen flats "
-            "this new, so the estimate is less reliable and is likely to be too low "
+            f"This flat's lease began in {details.lease_commence_year}. The newest flats our "
+            f"estimator learned from began in {opts.max_lease_in_training}, so this estimate is "
+            "less reliable and is likely to be too low "
             "(new Bedok flats sold in 2026 were typically estimated about 16% too low).")
     n = opts.combo_counts.get((details.flat_type, details.flat_model), 0)
     ftype, fmodel = details.flat_type.lower(), display_name(details.flat_model)
     if n == 0:
-        out.append(f"No {ftype} flats of model '{fmodel}' were sold in 2017–2025. "
+        out.append(f"No {ftype} flats of the design '{fmodel}' were sold in 2017–2025. "
                    "Treat the estimate with caution.")
     elif n < RARE_COMBINATION:
-        out.append(f"Only {n} {ftype} '{fmodel}' flats were sold in 2017–2025, so the model "
-                   "has few examples to learn from.")
+        out.append(f"Only {n} {ftype} '{fmodel}' flats were sold in 2017–2025, so our "
+                   "estimator had few examples to learn from.")
     if details.flat_type in opts.area_stats.index:
         s = opts.area_stats.loc[details.flat_type]
         if not s["p5"] <= details.floor_area_sqm <= s["p95"]:
-            out.append(f"{details.floor_area_sqm:.0f} sqm is unusual for a "
-                       f"{details.flat_type.lower()} flat (typical {s['p5']:.0f}–{s['p95']:.0f} "
-                       "sqm). Check the floor area.")
+            out.append(f"{details.floor_area_sqm:.0f} square metres is unusual for a "
+                       f"{details.flat_type.lower()} flat (typical {s['p5']:.0f}–{s['p95']:.0f}"
+                       "). Check the size.")
     if details.storey_upper > 51:
-        out.append("Very high floors (above 51) are beyond the training data.")
+        out.append("Our estimator has not learned from floors above 51, so be careful with "
+                   "this estimate.")
     return out
 
 
@@ -177,11 +203,11 @@ def describe_value(feature: str, details: FlatDetails) -> str:
         "town": display_name(details.town),
         "flat_type": display_name(details.flat_type),
         "flat_model": display_name(details.flat_model),
-        "floor_area_sqm": f"{details.floor_area_sqm:.0f} sqm",
+        "floor_area_sqm": f"{details.floor_area_sqm:.0f} square metres",
         "storey_mid": f"floors {details.storey_lower}–{details.storey_upper}",
-        "lease_commence_year": f"lease from {details.lease_commence_year}",
-        "time_index": f"sale in {details.sale_month:%b %Y}",
-        "rpi_lag1": "recent market level",
+        "lease_commence_year": f"{details.lease_commence_year}",
+        "time_index": f"{details.sale_month:%b %Y}",
+        "rpi_lag1": "prices in the market before the sale",
     }.get(feature, feature)
 
 
@@ -190,7 +216,8 @@ def factor_sentences(steps: pd.DataFrame, details: FlatDetails, top: int = 3
     """Top factors raising and lowering the estimate, in plain English."""
     def fmt(r):
         return (f"{r['label']} ({describe_value(r['feature'], details)}): "
-                f"{r['pct_effect']:+.1f}%, about {r['dollar_effect']:+,.0f} SGD")
+                f"{r['pct_effect']:+.1f}%, about "
+                f"{'+' if r['dollar_effect'] > 0 else '−'}${abs(r['dollar_effect']):,.0f}")
     up = steps[steps["dollar_effect"] > 0].sort_values("dollar_effect", ascending=False)
     down = steps[steps["dollar_effect"] < 0].sort_values("dollar_effect")
     return [fmt(r) for _, r in up.head(top).iterrows()], \

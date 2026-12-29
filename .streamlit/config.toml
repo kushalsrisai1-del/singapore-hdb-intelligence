@@ -1,14 +1,38 @@
 [theme]
-base = "light"
-primaryColor = "#0f766e"
-backgroundColor = "#f8fafc"
-secondaryBackgroundColor = "#ffffff"
-textColor = "#1f2937"
 font = "sans serif"
+baseRadius = "8px"
+showWidgetBorder = true
+
+# Page colours match the sky of the two front page pictures (app/static), so the picture has no
+# visible edge. Chart colours are in app/theme.py: change both together.
+[theme.light]
+primaryColor = "#1f45b0"
+backgroundColor = "#fefefe"
+secondaryBackgroundColor = "#f3f5fa"
+textColor = "#0e2260"
+linkColor = "#1f45b0"
+borderColor = "#d9dfee"
+
+[theme.light.sidebar]
+backgroundColor = "#f7f8fc"
+secondaryBackgroundColor = "#ffffff"
+
+[theme.dark]
+primaryColor = "#f2c14e"
+backgroundColor = "#010f32"
+secondaryBackgroundColor = "#0b1d49"
+textColor = "#eef2ff"
+linkColor = "#f2c14e"
+borderColor = "#24376b"
+
+[theme.dark.sidebar]
+backgroundColor = "#06163d"
+secondaryBackgroundColor = "#0f2352"
 
 [server]
 headless = true
 runOnSave = false
+enableStaticServing = true  # only app/static (the front page pictures)
 # Defaults kept explicit for a public deployment
 enableXsrfProtection = true
 enableCORS = true

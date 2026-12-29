@@ -1,11 +1,11 @@
 """Affordability, Lease decay, Million-dollar flats and the Home summary (Streamlit AppTest)."""
 
-import re
-
 import pytest
 
 from hdb import config
 from hdb import summaries as S
+
+from .conftest import html
 
 APP_DIR = config.PROJECT_ROOT / "app"
 LIGHT_PAGES = ["affordability_app.py", "lease_app.py", "million_app.py"]
@@ -23,7 +23,7 @@ def _open(page=None):
 
 
 def _text(at):
-    return " ".join(m.value for m in at.markdown)
+    return " ".join([html(at), *(m.value for kind in (at.markdown, at.caption) for m in kind)])
 
 
 @pytest.mark.parametrize("page", [None, *LIGHT_PAGES])
@@ -78,14 +78,11 @@ def test_million_page_choices():
     assert "2026 (Jan–Nov)" in _text(at)  # the unfinished year is labelled
     at.selectbox(key="town").set_value("PUNGGOL").run()
     at.selectbox(key="year").set_value(int(years["year"].min())).run()
-    at.segmented_control(key="measure").set_value("Share of all resales").run()
+    at.radio(key="measure").set_value("Share of all resales").run()
     assert not at.exception
 
 
-def test_home_shows_the_monthly_summary():
-    at = _open()
+def test_price_trends_shows_the_monthly_summary():
+    at = _open("eda_app.py")
     want = S.monthly_sentences(S.load(S.MONTHLY))
-    shown = _text(at).replace("\\$", "$")
-    assert want and all(s in shown for s in want)
-    assert not re.search(r"(?<!\\)\$[\d]", " ".join(
-        m.value for m in at.markdown if "were resold" in m.value))  # "$" is escaped
+    assert want and all(s.replace("**", "") in html(at) for s in want)

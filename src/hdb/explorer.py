@@ -1,8 +1,8 @@
-"""Chart data for the Interactive Explorer page (Apache ECharts).
+"""Chart data for the Compare towns page (Apache ECharts).
 
 Plain functions with no Streamlit or ECharts imports, so they are easy to test. They reuse the
 EDA helpers (`eda.price_trend`, `eda.group_summary`, ...), which already leave out the partial
-month, exactly like the Market dashboard.
+month, exactly like the Price trends page.
 
 Option builders return ECharts option dictionaries. JavaScript formatters (for "$" labels and
 tooltips) are passed in by the page; when they are omitted the option is plain JSON.
@@ -16,16 +16,17 @@ import pandas as pd
 
 from hdb import eda
 
-TEAL = "#0f766e"
-TEAL_LIGHT = "#99f6e4"
-SLATE = "#64748b"
 ALL_TYPES = "All flat types"
 FLAT_TYPE_ORDER = ["1 ROOM", "2 ROOM", "3 ROOM", "4 ROOM", "5 ROOM", "EXECUTIVE",
                    "MULTI-GENERATION"]
-# Same colours per flat type as the Market dashboard.
-FLAT_COLORS = dict(zip(FLAT_TYPE_ORDER, ["#cbd5e1", "#94a3b8", "#5eead4", "#0f766e",
-                                         "#134e4a", "#b45309", "#78350f"], strict=True))
-HEAT_COLORS = ["#f0fdfa", "#99f6e4", "#2dd4bf", "#0f766e", "#134e4a"]
+# Default (light) colours. A page can pass its own `colors` with the same keys.
+COLORS = {
+    "main": "#1f45b0", "faint": "#a9bbe8", "other": "#8a9bc0", "line": "#e6eaf3",
+    "label": "#0e2260", "gap": "#fefefe",
+    "flats": dict(zip(FLAT_TYPE_ORDER, ["#b9c3d9", "#8a9bc0", "#4f9fc9", "#1f45b0", "#0e2260",
+                                        "#c2790c", "#7a4a05"], strict=True)),
+    "scale": ["#e9eefa", "#a9bbe8", "#5577cf", "#1f45b0", "#0e2260"],
+}
 
 
 def _int_or_none(v: Any) -> int | None:
@@ -35,7 +36,7 @@ def _int_or_none(v: Any) -> int | None:
 def year_options(df: pd.DataFrame) -> tuple[list[int], int, set[int]]:
     """All years, the default (latest complete year) and the set of complete years.
 
-    Same rule as the Market dashboard's year picker.
+    Same rule as the Price trends page's year picker.
     """
     years = sorted(int(y) for y in df["year"].unique())
     complete = set(eda.complete_years(df))
@@ -72,21 +73,22 @@ def trend_data(df: pd.DataFrame, flat_types: list[str] | None = None) -> dict:
     return {"periods": [str(p) for p in periods], "series": series}
 
 
-def trend_option(data: dict, axis_formatter: Any = None, tooltip_formatter: Any = None
-                 ) -> dict:
+def trend_option(data: dict, axis_formatter: Any = None, tooltip_formatter: Any = None,
+                 colors: dict = COLORS) -> dict:
     """Line chart with a zoom slider under it (drag its handles, or drag the selected window)."""
     single = len(data["series"]) == 1
     series = []
     for s in data["series"]:
-        color = TEAL if s["name"] == ALL_TYPES else FLAT_COLORS.get(s["name"], SLATE)
+        color = (colors["main"] if s["name"] == ALL_TYPES
+                 else colors["flats"].get(s["name"], colors["other"]))
         series.append({
             "name": s["name"], "type": "line", "data": s["values"], "showSymbol": False,
             "connectNulls": False, "lineStyle": {"width": 2, "color": color},
             "itemStyle": {"color": color},
             **({"areaStyle": {"color": color, "opacity": 0.08}} if single else {}),
         })
-    y_axis: dict = {"type": "value", "name": "Median price (SGD)", "nameGap": 14,
-                    "splitLine": {"lineStyle": {"color": "#e2e8f0"}}}
+    y_axis: dict = {"type": "value", "name": "Median price (Singapore dollars)", "nameGap": 14,
+                    "splitLine": {"lineStyle": {"color": colors["line"]}}}
     if axis_formatter is not None:
         y_axis["axisLabel"] = {"formatter": axis_formatter}
     tooltip: dict = {"trigger": "axis"}
@@ -97,13 +99,14 @@ def trend_option(data: dict, axis_formatter: Any = None, tooltip_formatter: Any 
         "color": [s["lineStyle"]["color"] for s in series],
         "tooltip": tooltip,
         "legend": {"show": not single, "top": 0},
-        "grid": {"left": 70, "right": 24, "top": 40, "bottom": 80},
-        "xAxis": {"type": "category", "data": data["periods"], "boundaryGap": False},
+        "grid": {"left": 70, "right": 24, "top": 40, "bottom": 96},
+        "xAxis": {"type": "category", "data": data["periods"], "boundaryGap": False,
+                  "name": "Month", "nameLocation": "middle", "nameGap": 28},
         "yAxis": y_axis,
         "dataZoom": [
             {"type": "slider", "start": 0, "end": 100, "height": 24, "bottom": 18,
-             "fillerColor": "rgba(15,118,110,0.15)", "borderColor": "#cbd5e1",
-             "handleStyle": {"color": TEAL}},
+             "fillerColor": colors["main"] + "33", "borderColor": colors["line"],
+             "handleStyle": {"color": colors["main"]}},
         ],  # slider only: an in-chart ("inside") zoom would capture the page's mouse wheel
         "series": series,
     }
@@ -142,29 +145,34 @@ def heatmap_data(df: pd.DataFrame, year: int) -> dict:
             "scale_min": lo, "scale_max": max(hi, lo + 100)}
 
 
-def heatmap_option(data: dict, tooltip_formatter: Any = None) -> dict:
+def heatmap_option(data: dict, tooltip_formatter: Any = None, colors: dict = COLORS) -> dict:
     tooltip: dict = {"position": "top"}
     if tooltip_formatter is not None:
         tooltip["formatter"] = tooltip_formatter
+    empty = {"show": True, "areaStyle": {"color": [colors["gap"]]}}  # cells without sales
     return {
         "animation": False,
         "tooltip": tooltip,
-        "grid": {"left": 150, "right": 30, "top": 10, "bottom": 90},
-        "xAxis": {"type": "category", "data": data["flat_types"], "splitArea": {"show": True},
+        "grid": {"left": 150, "right": 30, "top": 28, "bottom": 146},
+        "xAxis": {"type": "category", "data": data["flat_types"], "splitArea": empty,
+                  "name": "Flat type", "nameLocation": "middle", "nameGap": 58,
                   "axisLabel": {"interval": 0, "rotate": 30}},
-        "yAxis": {"type": "category", "data": data["towns"], "splitArea": {"show": True},
+        "yAxis": {"type": "category", "data": data["towns"], "splitArea": empty,
+                  "name": "Town", "nameLocation": "end", "nameGap": 10,
                   "axisLabel": {"interval": 0}},
         # dimension 2 = price per sqm (by default ECharts would colour by the LAST value of
         # each cell, which is the low-sample flag)
         "visualMap": {"dimension": 2, "min": data["scale_min"], "max": data["scale_max"],
                       "calculable": True,
                       "orient": "horizontal", "left": "center", "bottom": 0,
-                      "text": ["Higher $/sqm", "Lower"], "precision": 0,
-                      "inRange": {"color": HEAT_COLORS}},
-        "series": [{"name": "Median price per sqm", "type": "heatmap", "data": data["cells"],
+                      "text": ["Higher", "Lower"], "precision": 0,
+                      "textStyle": {"color": colors["label"]},
+                      "inRange": {"color": colors["scale"]}},
+        "series": [{"name": "Median price per square metre", "type": "heatmap",
+                    "data": data["cells"],
                     "encode": {"x": 0, "y": 1, "value": 2},
-                    "itemStyle": {"borderColor": "#ffffff", "borderWidth": 1},
-                    "emphasis": {"itemStyle": {"borderColor": "#0f172a", "borderWidth": 1}}}],
+                    "itemStyle": {"borderColor": colors["gap"], "borderWidth": 1},
+                    "emphasis": {"itemStyle": {"borderColor": colors["label"], "borderWidth": 1}}}],
     }
 
 
@@ -188,27 +196,28 @@ def ranking_data(df: pd.DataFrame, year: int, flat_type: str | None = None) -> d
             "low_sample": [bool(b) for b in g["low_sample"]]}
 
 
-def ranking_option(data: dict, axis_formatter: Any = None, label_formatter: Any = None
-                   ) -> dict:
+def ranking_option(data: dict, axis_formatter: Any = None, label_formatter: Any = None,
+                   colors: dict = COLORS) -> dict:
     """Horizontal bars. Towns with few sales (less reliable median) are drawn lighter."""
     bars = [{"value": v, "sales": n,
-             "itemStyle": {"color": TEAL_LIGHT if low else TEAL}}
+             "itemStyle": {"color": colors["faint"] if low else colors["main"]}}
             for v, n, low in zip(data["values"], data["transactions"], data["low_sample"],
                                  strict=True)]
-    x_axis: dict = {"type": "value", "name": "Median price per sqm (SGD)",
+    x_axis: dict = {"type": "value", "name": "Median price per square metre (Singapore dollars)",
                     "nameLocation": "middle", "nameGap": 28,
-                    "splitLine": {"lineStyle": {"color": "#e2e8f0"}}}
+                    "splitLine": {"lineStyle": {"color": colors["line"]}}}
     if axis_formatter is not None:
         x_axis["axisLabel"] = {"formatter": axis_formatter}
-    label: dict = {"show": True, "position": "right", "color": "#334155", "fontSize": 11}
+    label: dict = {"show": True, "position": "right", "color": colors["label"], "fontSize": 11}
     if label_formatter is not None:
         label["formatter"] = label_formatter
     return {
         "animation": False,
         "tooltip": {"trigger": "axis", "axisPointer": {"type": "shadow"}},
-        "grid": {"left": 150, "right": 70, "top": 10, "bottom": 50},
+        "grid": {"left": 150, "right": 70, "top": 28, "bottom": 50},
         "xAxis": x_axis,
-        "yAxis": {"type": "category", "data": data["towns"], "axisLabel": {"interval": 0}},
-        "series": [{"name": "Median price per sqm", "type": "bar", "data": bars,
+        "yAxis": {"type": "category", "data": data["towns"], "axisLabel": {"interval": 0},
+                  "name": "Town", "nameLocation": "end", "nameGap": 10},
+        "series": [{"name": "Median price per square metre", "type": "bar", "data": bars,
                     "barMaxWidth": 18, "label": label}],
     }

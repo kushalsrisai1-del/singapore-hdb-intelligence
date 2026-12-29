@@ -1,0 +1,77 @@
+/* Price trends */
+.st-key-hill {padding: 20px 0 0 var(--gap); gap: 0;}
+.st-key-hill_ctl .stHorizontalBlock {align-items: center !important; gap: 12px;}
+.st-key-hillbox {min-height: calc(var(--vh) - 3.75rem - var(--head) - 142px);}
+[data-testid="stLayoutWrapper"]:has(> .st-key-hillbox) {width: 100%;}
+.st-key-note {padding: 8px 0 16px var(--gap); border-bottom: 1px solid var(--line);}
+.st-key-note .small, .st-key-sec_town .sub {max-width: none;}
+.st-key-mapbox {min-height: clamp(215px, 26.5vw, 600px);}
+.st-key-sec_idx .stPlotlyChart {min-height: 300px;}
+.st-key-sec_types .stPlotlyChart {min-height: 380px;}
+.brief {display: grid; grid-template-columns: auto 1fr; gap: 8px var(--gap); padding-top: 16px;
+    align-items: start; font-size: 16px; line-height: 1.5;}
+.brief ul {margin: 0; padding-left: 20px; columns: 2; column-gap: var(--gap);}
+.brief li {break-inside: avoid; margin: 0 0 6px;}
+/* Towns: distance from the middle price */
+.tw {display: grid; grid-template-columns: 132px 1fr 60px; align-items: center; column-gap: 16px;
+    height: var(--row); font-size: clamp(13px, calc(var(--row)*.7), 15px);
+    transition: background-color 150ms;}
+.tw:hover {background: var(--surface);}
+.tw b {text-align: right; font-weight: 500;}
+.tw .t {position: relative; height: 100%;}
+.tw .t::before {content: ""; position: absolute; left: calc(var(--z)*100%); top: 0; bottom: 0;
+    border-left: 1px solid var(--neutral);}
+.tw .t i {position: absolute; top: 22%; height: 56%; border-radius: 2px;
+    left: calc(var(--l)*100%); width: calc(var(--w)*100%); background: var(--accent);
+    animation: growx 450ms var(--ease) both; transform-origin: left;}
+.tw .t i.b {background: var(--below); transform-origin: right;}
+.tw.on, .tw.on b {font-weight: 600;}
+.th {font-size: 14px; color: var(--muted); margin-bottom: 4px; display: grid;
+    grid-template-columns: 132px 1fr 60px; column-gap: 16px;}
+.th div {position: relative; height: 22px;}
+.th span {position: absolute; left: calc(var(--z)*100%); transform: translateX(-50%);
+    white-space: nowrap;}
+.stApp {--row: clamp(15px, calc((var(--vh) - 432px)/26), 22px);}
+.st-key-ptab {display: none;}
+@supports (animation-timeline: view()) {
+  @media (min-width: 901px) {
+    .tw .t i, .tw .t i.b {animation: growx linear both; animation-timeline: view();
+        animation-range: entry 0% cover 18%;}
+  }
+}
+@media (min-width: 901px) {
+  .st-key-sec_town .stHorizontalBlock {gap: 36px !important; align-items: center;}
+}
+@media (max-width: 900px) {
+  .st-key-headbox {min-height: 429px;}
+  .st-key-ptab {display: flex;}
+  .st-key-ptab [role="radiogroup"], .st-key-ptab [data-testid="stButtonGroup"] > div {
+      width: 100%; display: flex;}
+  .st-key-ptab button {min-height: 44px; flex: 1; padding: 0 4px;}
+  .st-key-ptab button p {font-size: 15px;}
+  .st-key-hill {padding: 20px 16px;}
+  .st-key-hill_ctl .stHorizontalBlock {gap: 10px; align-items: flex-start !important;}
+  .st-key-hill_ctl .stColumn {width: 100% !important; flex: none !important;}
+  .st-key-hill_ctl button {min-height: 44px;}
+  .st-key-hill_ctl [data-testid="stButtonGroup"] p {font-size: 15px;}
+  .st-key-hillbox {min-height: 0; margin: 0 -16px; width: calc(100% + 32px);}
+  .st-key-note {padding: 0 16px 24px;}
+  .brief {grid-template-columns: 1fr;}
+  .brief ul {columns: 1;}
+  .tw {--row: 26px; font-size: 15px;}
+  .st-key-board {position: relative; overflow: clip; min-height: calc(var(--vh) - 180px);}
+  .st-key-board [class*="st-key-sec_"] {animation: none;}
+  .st-key-board [class*="st-key-sec_"] > * {animation: fade 250ms var(--ease) both;}
+  .st-key-pair_a .stHorizontalBlock, .st-key-pair_a .stColumn {position: static;}
+  /* One view at a time. Hidden views keep their width, so their charts already fit. */
+  .stApp:has(.st-key-ptab button:nth-of-type(1)[aria-checked="true"])
+      :is(.st-key-sec_town, .st-key-sec_types, .st-key-sec_idx),
+  .stApp:has(.st-key-ptab button:nth-of-type(2)[aria-checked="true"])
+      :is(.st-key-hill, .st-key-note, .st-key-sec_types, .st-key-sec_idx),
+  .stApp:has(.st-key-ptab button:nth-of-type(3)[aria-checked="true"])
+      :is(.st-key-hill, .st-key-note, .st-key-sec_town, .st-key-sec_idx),
+  .stApp:has(.st-key-ptab button:nth-of-type(4)[aria-checked="true"])
+      :is(.st-key-hill, .st-key-note, .st-key-sec_town, .st-key-sec_types) {
+      position: absolute !important; top: 0; left: 0; right: 0; visibility: hidden !important;
+      pointer-events: none;}
+}

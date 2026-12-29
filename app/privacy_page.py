@@ -6,22 +6,25 @@ and `notices.COOKIE_NOTICE`.
 
 from __future__ import annotations
 
+import page_ui as ui
 import streamlit as st
 
-st.set_page_config(page_title="HDB Intelligence · Privacy Policy", page_icon="🔒",
-                   layout="centered")
+st.set_page_config(page_title="HDB Intelligence · Privacy", page_icon="🔒",
+                   layout="wide")
 
-st.title("Privacy Policy")
-st.caption("Last updated: 26 December 2026")
-st.markdown("""
+ui.header("Privacy", "See what information is collected when you use this site.", "about")
+st.container(key="reading").markdown("""
+Last updated: 29 December 2026
+
 ### In short
 This app does not ask for your name, contact details or address. It has no login and no adverts,
-and its own code sets no cookies and has no analytics. Streamlit, which provides the hosting and
+and its own code sets no cookies and has no analytics (tools that count
+and study visits). Streamlit, which provides the hosting and
 the software the app is built with, does use cookies and analytics. This app cannot control
 those.
 
 ### What this app handles
-- **Your selections**, such as a budget, town, flat type or floor area, are sent to the app's
+- **Your selections**, such as a budget, town, flat type or size, are sent to the app's
   server to work out charts and estimates. They stay in the server's memory while you use the
   app. The app does not save them to a file or database.
 - **Uploads:** there are none.
@@ -30,7 +33,8 @@ those.
 
 ### The hosting provider
 This app runs on Streamlit Community Cloud, which is owned by Snowflake. That service delivers
-every page, so it receives technical details such as your IP address.
+every page, so it receives technical details such as your IP address (your device's address on the
+internet).
 
 We checked the live app on 23 December 2026. This is what the hosting provider used:
 
@@ -47,7 +51,9 @@ We checked the live app on 23 December 2026. This is what the hosting provider u
 
 ### Streamlit's software
 The app is built with Streamlit. In your browser, that software:
-- remembers the display theme and menu state (`stActiveTheme…`, `stSidebarSectionsState…`);
+- remembers the display theme and menu state (`stActiveTheme…`, `stSidebarSectionsState…`).
+  The Light and Dark buttons save your choice in the same place, so it is still there on your
+  next visit. It stays in your browser;
 - sends usage statistics to Streamlit through a service called Fivetran
   (`webhooks.fivetran.com`), and stores its settings for this (`stMetricsConfig…`). They include
   a random ID, the address of the page and of the page you came from, and your browser type and
@@ -69,7 +75,7 @@ viewers appear under random names
 ([Streamlit documentation](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app/app-analytics)).
 
 ### The map
-Opening the Market dashboard or the Million-dollar flats page makes your browser load a map
+Opening the Million-dollar flats page makes your browser load a map
 background from CARTO. CARTO therefore receives your IP address and browser details. See
 [CARTO's privacy notice](https://carto.com/privacy).
 

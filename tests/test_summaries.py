@@ -11,9 +11,7 @@ from hdb.validate import ValidationError
 
 @pytest.fixture(scope="module")
 def sales():
-    return eda.load_resale(columns=[
-        "month", "year", "town", "flat_type", "resale_price", "price_per_sqm", "floor_area_sqm",
-        "storey_mid", "remaining_lease_years", "is_partial_month"])
+    return eda.load_resale()
 
 
 @pytest.fixture(scope="module")
@@ -143,7 +141,7 @@ def test_monthly_sentences_follow_the_rules():
                        "October 2026 and 50.0% more than November 2025.")
     assert "about the same as October 2026 and 10.2% higher than November 2025" in text[1]
     assert "4-room up 2.0%, 3-room down 1.0%" in text[2]
-    assert "different mix" in text[3]  # +10.2% overall, but no flat type rose more than 2%
+    assert "different kinds of flats" in text[3]  # +10.2% overall, no type over 2%
 
 
 def test_monthly_sentences_do_not_claim_a_mix_change_or_missing_comparisons():
@@ -181,6 +179,48 @@ def test_an_included_partial_month_is_rejected(sales):
 
 
 def test_summary_files_stay_small():
-    assert set(S.FILES) == {S.AFFORDABILITY, S.LEASE, S.MILLION, S.MONTHLY}
-    for f in summaries.FILES.values():
-        assert (config.PROCESSED_DIR / f).stat().st_size < 100_000, f
+    assert set(S.FILES) == {S.AFFORDABILITY, S.LEASE, S.MILLION, S.MONTHLY, S.YEARLY, S.RECENT,
+                            S.FORM}
+    for name, f in summaries.FILES.items():
+        limit = 300_000 if name == S.RECENT else 100_000
+        assert (config.PROCESSED_DIR / f).stat().st_size < limit, f
+
+
+def test_yearly_file_gives_the_same_trend_as_the_full_table(complete):
+    yearly = S.load(S.YEARLY)
+    for town, flat_type in (("TAMPINES", "4 ROOM"), ("BUKIT TIMAH", "EXECUTIVE")):
+        got = yearly[(yearly["town"] == town) & (yearly["flat_type"] == flat_type)]
+        want = eda.price_trend(complete[(complete["town"] == town)
+                                        & (complete["flat_type"] == flat_type)], "Y")
+        want = want[want["transactions"] > 0]
+        assert got["year"].astype(str).tolist() == want["period"].astype(str).tolist()
+        assert got["transactions"].tolist() == want["transactions"].tolist()
+        np.testing.assert_allclose(got["median_price"], want["median_price"])
+
+
+def test_form_choices_are_the_same_as_from_the_full_table(sales):
+    from hdb import estimator as ES
+    from hdb import features, selection
+    _model, meta = selection.load_selected()
+    want = ES.form_options(features.prepare_model_data(sales, eda.load_price_index()), meta)
+    got = ES.form_options_from_summary(S.load(S.FORM), want.latest_month, meta)
+    assert got.towns == want.towns and got.flat_types == want.flat_types
+    assert got.models_by_type == want.models_by_type
+    assert got.storey_ranges == want.storey_ranges and got.lease_median == want.lease_median
+    pd.testing.assert_frame_equal(got.area_stats, want.area_stats, check_dtype=False,
+                                  check_names=False)
+
+
+@pytest.mark.parametrize("town, flat_type, size", [
+    ("TAMPINES", "4 ROOM", 93.0), ("BISHAN", "5 ROOM", 120.0), ("BUKIT MERAH", "1 ROOM", 31.0)])
+def test_similar_sales_are_the_same_as_from_the_full_table(sales, town, flat_type, size):
+    from hdb import estimator as ES
+    from hdb import features
+    from hdb.predict import FlatDetails
+    flat = FlatDetails(town, flat_type, "MODEL A", size, 7, 9, 1998, pd.Timestamp("2026-12-01"))
+    data = features.prepare_model_data(sales, eda.load_price_index())
+    want, got = ES.comparable_sales(data, flat), ES.comparable_sales(S.load(S.RECENT), flat)
+    assert len(got) == len(want) > 0
+    text = ["block", "street_name", "storey_range", "flat_model"]
+    pd.testing.assert_frame_equal(got.astype({c: str for c in text}),
+                                  want.astype({c: str for c in text}), check_dtype=False)

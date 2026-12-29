@@ -3,14 +3,16 @@
 from __future__ import annotations
 
 import notices
+import page_ui as ui
 import streamlit as st
 
-st.set_page_config(page_title="HDB Intelligence · Terms and Conditions", page_icon="📄",
-                   layout="centered")
+st.set_page_config(page_title="HDB Intelligence · Terms", page_icon="📄",
+                   layout="wide")
 
-st.title("Terms and Conditions")
-st.caption("Last updated: 23 December 2026")
-st.markdown(f"""
+ui.header("Terms", "Read the rules for using this site.", "about")
+st.container(key="reading").markdown(f"""
+Last updated: 28 December 2026
+
 By using this app, you agree to these terms. If you do not agree, please do not use it.
 
 ### 1. What this app is
@@ -18,7 +20,7 @@ A free, independent student project for learning and general information. It is 
 with or endorsed by HDB or any government agency.
 
 ### 2. Estimates are not valuations or advice
-- Prices shown are statistical estimates from past sales. The actual price of a flat can be very
+- Estimated prices are worked out from past sales. The actual price of a flat can be very
   different.
 - They are not official valuations, offers, or financial, legal or property advice.
 - Before you buy, sell or borrow, check official HDB sources and speak to a qualified
@@ -45,7 +47,7 @@ As far as the law allows, the author is not responsible for losses that come fro
 or relying on its estimates.
 
 ### 7. Outside services
-Hosting and maps are provided by other companies under their own terms. The Privacy Policy page
+Hosting and maps are provided by other companies under their own terms. The Privacy page
 explains what they receive.
 
 ### 8. Changes

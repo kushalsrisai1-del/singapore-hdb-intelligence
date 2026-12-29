@@ -7,6 +7,8 @@ import pytest
 
 from hdb import config
 
+from .conftest import every_part
+
 pytestmark = pytest.mark.skipif(
     not (config.REPORTS_DIR / "ml" / "model_comparison.csv").exists(),
     reason="model results not built; run `python -m hdb.train`",
@@ -29,13 +31,15 @@ def test_ml_app_runs_for_both_splits_and_all_models():
                   "gradient_boosting_8_inputs"]:
         at.selectbox[0].set_value(model).run()
         assert not at.exception, model
+    for _ in every_part(at):
+        pass
 
 
 def test_current_8_input_model_is_the_default_and_in_the_headline_numbers():
     at = _app()
     at.run()
     assert at.selectbox[0].value == "gradient_boosting_8_inputs"
-    text = " ".join(m.value for m in at.markdown)
+    text = " ".join(m.value for kind in (at.markdown, at.caption) for m in kind)
     assert "$31,221" in text  # 2026 test error of the current model
-    assert "complete months only: Jan–Nov" in text
-    assert any("Earlier study" in m.value for m in at.markdown)  # Experiments tab label
+    assert "January to November 2026" in text
+    assert any("Earlier study" in m.value for part in every_part(at) for m in part.markdown)

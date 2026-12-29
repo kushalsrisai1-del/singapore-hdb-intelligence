@@ -10,6 +10,8 @@ import pytest
 
 from hdb import config, selection
 
+from .conftest import html
+
 pytestmark = pytest.mark.skipif(not selection.METADATA_PATH.exists(),
                                 reason="selected model not built")
 
@@ -25,11 +27,9 @@ def _app():
 
 
 def _shown_estimate(at) -> int:
-    for m in at.markdown:
-        found = re.search(r'data-testid="estimate-value">\$([\d,]+)<', m.value)
-        if found:
-            return int(found.group(1).replace(",", ""))
-    raise AssertionError("No estimate displayed")
+    found = re.search(r'data-testid="estimate-value">\$([\d,]+)<', html(at))
+    assert found, "No estimate displayed"
+    return int(found.group(1).replace(",", ""))
 
 
 def _widget(at, kind, key_prefix):
@@ -58,9 +58,9 @@ def _expected_price(at) -> float:
     return price
 
 
-def test_start_page_shows_placeholder():
+def test_start_page_shows_the_estimate_for_the_default_flat():
     at = _app()
-    assert any("Your estimate will appear here" in m.value for m in at.markdown)
+    assert _shown_estimate(at) == round(_expected_price(at))
 
 
 def test_full_workflow_default_flat_matches_model():
@@ -68,16 +68,16 @@ def test_full_workflow_default_flat_matches_model():
     at.button(key="go").click().run()
     assert not at.exception
     assert _shown_estimate(at) == round(_expected_price(at))
-    text = " ".join(m.value for m in at.markdown)
-    assert "Likely range" in text and "Raised the estimate" in text
-    assert "Price index used" in text
+    text = html(at) + " ".join(m.value for m in at.markdown)
+    assert "Likely between" in text and "Pushed the estimate up" in text
+    assert "HDB price index used" in text
 
 
 def test_changed_inputs_prompt_to_re_estimate():
     at = _app()
     at.button(key="go").click().run()
     at.selectbox(key="town").set_value("BEDOK").run()
-    assert any("Press **Estimate price**" in i.value for i in at.info)
+    assert "Press Estimate a price to use your new choices" in html(at)
 
 
 def test_new_flat_shows_warning_and_matches_model():
@@ -86,8 +86,8 @@ def test_new_flat_shows_warning_and_matches_model():
     _widget(at, "number_input", "lease_4 ROOM").set_value(2022).run()
     at.button(key="go").click().run()
     assert not at.exception
-    text = " ".join(m.value for m in at.markdown)
-    assert "after the newest flats in the training data" in text
+    text = html(at)
+    assert "The newest flats our estimator learned from" in text
     assert _shown_estimate(at) == round(_expected_price(at))
 
 
@@ -106,7 +106,7 @@ def test_other_flat_type_and_unusual_area():
     _widget(at, "number_input", "area_3 ROOM").set_value(150.0).run()
     at.button(key="go").click().run()
     assert not at.exception
-    text = " ".join(m.value for m in at.markdown)
+    text = html(at)
     assert "unusual for a 3 room flat" in text
     assert _shown_estimate(at) == round(_expected_price(at))
 
@@ -124,9 +124,18 @@ def test_results_keep_the_details_that_were_estimated():
     """Changing the form must not mix the old estimate with new details."""
     at = _app()
     at.button(key="go").click().run()
-    label = at.expander[0].label
-    assert "similar sales in Tampines" in label and at.expander[0].proto.expanded
-    text = " ".join(m.value for m in at.expander[0].markdown)
-    assert "Closest 15 sales" in text and "median price of" in text
+    price = _shown_estimate(at)
+    assert "What similar flats in Tampines sold for" in html(at)
+    assert "The 15 closest sales had a median price of" in html(at)
     at.selectbox(key="town").set_value("BEDOK").run()
-    assert at.expander[0].label == label
+    assert "What similar flats in Tampines sold for" in html(at)
+    assert _shown_estimate(at) == price
+
+
+def test_bar_that_stays_in_view_makes_a_new_estimate():
+    at = _app()
+    at.selectbox(key="q_town").set_value("BEDOK").run()
+    assert not at.exception
+    assert at.selectbox(key="town").value == "BEDOK"
+    assert _shown_estimate(at) == round(_expected_price(at))
+    assert "What similar flats in Bedok sold for" in html(at)

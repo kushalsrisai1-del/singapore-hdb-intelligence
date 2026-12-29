@@ -22,10 +22,10 @@ def test_explorer_page_runs_without_exceptions():
     at.run()
     assert not at.exception
     headings = [m.value for m in at.markdown]
-    for title in ("### Price trend", "### Price per sqm by town and flat type",
-                  "### Town ranking"):
+    for title in ("### Which towns cost the most?", "### Prices by town and flat type",
+                  "### Prices month by month"):
         assert title in headings
-    assert sum("What this shows" in m.value for m in at.markdown) == 3
+    assert sum('class="takeaway"' in m.value for m in at.markdown) == 3
 
 
 def test_explorer_page_handles_filters_and_empty_selection():

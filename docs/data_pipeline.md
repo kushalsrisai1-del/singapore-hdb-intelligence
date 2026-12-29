@@ -83,7 +83,7 @@ data.gov.sg ──ingest.py──> data/raw/*.csv, *.geojson + manifest.json
 
 ## Summary files
 
-Home, Affordability, Lease decay and Million-dollar flats read these instead of the full sales
+Home, Estimate a price, Affordability, Lease decay and Million-dollar flats read these instead of the full sales
 table, which keeps the app's memory use low. The partial month is always left out.
 
 | File in `data/processed/` | One row per | Used by |
@@ -91,7 +91,10 @@ table, which keeps the app's memory use low. The partial month is always left ou
 | `summary_affordability.parquet` | Town, flat type and $5,000 price band, last 12 complete months. Budgets move in the same steps, so counts are exact | Affordability |
 | `summary_lease.parquet` | Flat type (or all) and remaining-lease band, 2017 onwards | Lease decay |
 | `summary_million.parquet` | Month and town, from the first year with a sale of $1,000,000 or more | Million-dollar flats |
-| `summary_monthly.parquet` | Month and flat type (or all), 2017 onwards | Home |
+| `summary_monthly.parquet` | Month and flat type (or all), 2017 onwards | Home, Price trends |
+| `summary_yearly.parquet` | Year, town and flat type, from 1990 | Home (price trend card) |
+| `summary_recent.parquet` | Sale in the last 12 complete months, with the 10 columns shown | Home, Estimate a price (similar sales) |
+| `summary_form.parquet` | Choice or typical value in the estimator's form, by flat type | Home, Estimate a price |
 
 **Checks on every build:** the totals must equal the sales table and no partial month may be
 included. If not, the build stops before any file is written.

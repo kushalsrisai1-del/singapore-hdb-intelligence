@@ -1,0 +1,145 @@
+/* Frame of every inner page: picture header, controls at the side, connected results. */
+:root {--bar: 0px; --rail: 272px; --gap: clamp(24px, 2.6vw, 44px);
+    --head: clamp(112px, 17svh, 170px);}
+@keyframes page-in {from {opacity: 0;}}
+
+/* Header */
+.st-key-headbox {position: relative; gap: 0; min-height: var(--head); padding: 0 var(--pad);
+    border-bottom: 1px solid var(--line); animation: page-in 280ms var(--ease) both;}
+.st-key-headbox > [data-testid="stElementContainer"]:has(.draw) {position: absolute; inset: 0;
+    width: 100%; height: 100%;}
+.draw.t {right: 0; bottom: 0; width: min(44vw, 75svh); height: 100%;
+    -webkit-mask: linear-gradient(90deg, transparent, #000 16%);
+    mask: linear-gradient(90deg, transparent, #000 16%);}
+.draw.t .pic {background-size: cover; background-position: 100% 100%;}
+.st-key-head_text {position: relative; flex-direction: row; flex-wrap: nowrap;
+    align-items: flex-start; gap: clamp(32px, 4.5vw, 80px); padding: clamp(6px, 2svh, 24px) 0 16px;
+    animation: rise 500ms var(--ease) both;}
+.st-key-head_text > * {width: auto !important; flex: none !important;}
+.bigl {font-size: 16px; color: var(--text2);}
+.bign {font-size: clamp(48px, min(5.2vw, 8.4svh), 84px); font-weight: 600;
+    letter-spacing: -.045em; line-height: .98; color: var(--accent); margin-left: -.04em;
+    font-variant-numeric: tabular-nums; white-space: nowrap;}
+.chg {font-size: clamp(18px, 1.5vw, 22px); font-weight: 600; margin-top: 4px;}
+.st-key-headbox:has(.wide) h1 {font-size: clamp(36px, min(3.5vw, 7svh), 56px);}
+
+/* Controls stay in view at the left; results at the right */
+.st-key-body {padding: 0 var(--pad);}
+.st-key-body > [data-testid="stLayoutWrapper"] > .stHorizontalBlock {gap: 0;
+    align-items: stretch;}
+.st-key-body > [data-testid="stLayoutWrapper"] > .stHorizontalBlock > .stColumn:first-child {
+    flex: 0 0 var(--rail) !important; width: var(--rail) !important; padding-right: var(--gap);
+    border-right: 1px solid var(--line);}
+.st-key-body > [data-testid="stLayoutWrapper"] > .stHorizontalBlock > .stColumn:last-child {
+    flex: 1 1 0 !important; min-width: 0 !important;}
+[data-testid="stLayoutWrapper"]:has(> .st-key-rail) {position: sticky; top: 3.75rem;}
+.st-key-rail {padding: 20px 0; gap: 16px;}
+.st-key-rail .links {flex-direction: column; gap: 0; border-top: 1px solid var(--line);
+    padding-top: 8px;}
+.st-key-rail .links a {border: 0; border-left: 2px solid transparent; padding-left: 12px;
+    line-height: 36px;}
+
+/* Results: cells share borders, so charts and text read as one board */
+.st-key-board {gap: 0;}
+.st-key-full {gap: 0; padding: 0 var(--pad);}
+.stMain :is(.st-key-board, .st-key-full) :is(h2, h3) {font-size: clamp(22px, 2vw, 30px);
+    font-weight: 600; line-height: 1.12; letter-spacing: -.015em; margin: 0; padding: 0;
+    text-wrap: balance;}
+:is(.st-key-board, .st-key-full) .sub {font-size: 16px; margin-top: 4px;}
+:is(.st-key-board, .st-key-full) :is(.takeaway, .explain) {max-width: none; margin: 0;}
+:is(.st-key-board, .st-key-full) :is(.insight, .caution) {margin: 0;}
+:is(.st-key-board, .st-key-full) [class*="st-key-sec_"] {padding: 20px 0 20px var(--gap);
+    gap: 12px; background: none; border-bottom: 1px solid var(--line);}
+.st-key-full [class*="st-key-sec_"] {padding-left: 0;}
+[class*="st-key-pair_"] > [data-testid="stLayoutWrapper"] > .stHorizontalBlock {gap: 0;
+    border-bottom: 1px solid var(--line);}
+[class*="st-key-pair_"] [class*="st-key-sec_"] {border-bottom: 0;}
+[class*="st-key-pair_"] > [data-testid="stLayoutWrapper"] > .stHorizontalBlock >
+    .stColumn:not(:last-child) {border-right: 1px solid var(--line); padding-right: var(--gap);}
+.st-key-full [class*="st-key-pair_"] > [data-testid="stLayoutWrapper"] > .stHorizontalBlock >
+    .stColumn:not(:first-child) [class*="st-key-sec_"] {padding-left: var(--gap);}
+:is(.st-key-board, .st-key-full) [role="tablist"] {gap: 24px; overflow-x: auto;
+    scrollbar-width: none;}
+:is(.st-key-board, .st-key-full) [role="tab"] p {font-size: 16px; font-weight: 600;}
+.st-key-board .stTabs {padding: 12px 0 0 var(--gap);}
+.st-key-full .stTabs {padding-top: 12px;}
+.stTabs [class*="st-key-sec_"] {padding-left: 0;}
+.stTabs [class*="st-key-pair_"] > [data-testid="stLayoutWrapper"] > .stHorizontalBlock >
+    .stColumn:not(:first-child) [class*="st-key-sec_"] {padding-left: var(--gap);}
+.pair {display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 4px 12px; margin-top: 12px;
+    align-items: baseline;}
+.pair b {font-size: 32px; font-weight: 600; letter-spacing: -.02em; line-height: 1.1;}
+.pair span {color: var(--text2); font-size: 14px; line-height: 1.35;}
+.facts {display: flex; flex-wrap: wrap; gap: 12px clamp(28px, 4vw, 72px);}
+.facts div {flex: 1 1 150px;}
+.facts b {display: block; font-size: clamp(26px, 2.3vw, 36px); font-weight: 600;
+    line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: tabular-nums;}
+.facts span {display: block; font-size: 15px; line-height: 1.4; color: var(--text2);}
+.facts i {display: block; font-style: normal; font-size: 14px; color: var(--muted);}
+
+/* Room above a heading or a row of figures that follows a chart */
+:is(.st-key-board, .st-key-full) [data-testid="stElementContainer"]:not(:first-child):is(
+    :has(h3), :has(.facts)) {margin-top: 16px;}
+:is(.st-key-board, .st-key-full) [role="tabpanel"] {padding-bottom: 28px;}
+
+.st-key-intro {padding-top: 12px;}
+
+/* Long text fills the width in columns */
+.st-key-reading {padding: 24px var(--pad);}
+[class*="st-key-reading"] [data-testid="stMarkdownContainer"] {columns: 2; column-gap: clamp(40px, 5vw, 96px);
+    font-size: 17px; line-height: 1.55;}
+[class*="st-key-reading"] h3 {break-after: avoid; margin: 24px 0 8px; padding: 0;}
+[class*="st-key-reading"] :is(li, table, p) {break-inside: avoid;}
+[class*="st-key-reading"] p {margin-bottom: 12px;}
+
+@media (min-width: 901px) {
+  .st-key-headbox:has(.wide) .draw.t {width: min(38vw, 66svh);}
+  /* The filters are a closed list on a phone and always open here */
+  .st-key-filters details, .st-key-filters details * {border-top-width: 0;}
+  .st-key-filters details {border: 0 !important;}
+  .st-key-filters :is([data-baseweb="select"] > div, [data-testid="stNumberInputContainer"]) {
+      border-top-width: 1px;}
+  .st-key-filters summary {display: none;}
+  .st-key-filters details::details-content {content-visibility: visible; block-size: auto;
+      display: block;}
+  .st-key-filters [data-testid="stExpanderDetails"] {padding: 0;}
+}
+@media (max-width: 1100px) {
+  [class*="st-key-reading"] [data-testid="stMarkdownContainer"] {columns: 1;}
+}
+@media (max-width: 900px) {
+  .st-key-headbox {border: 0; padding: 0 20px; min-height: 0;}
+  .st-key-headbox > [data-testid="stElementContainer"]:has(.draw) {position: relative; order: 2;
+      height: 172px; margin: 0 -20px; width: calc(100% + 40px); max-width: none;}
+  .draw.t {width: 100%; height: 172px; -webkit-mask: none; mask: none;}
+  .st-key-head_text {display: block;}
+  .st-key-headbox:has(.wide) h1 {font-size: 36px;}
+  .bigl {margin-top: 16px;}
+  .st-key-body, .st-key-full {padding: 0;}
+  .st-key-body > [data-testid="stLayoutWrapper"] > .stHorizontalBlock {flex-direction: column;}
+  .st-key-body > [data-testid="stLayoutWrapper"] > .stHorizontalBlock > .stColumn.stColumn {
+      flex: none !important; width: 100% !important; min-width: 0 !important;
+      height: auto !important; border: 0; padding: 0;}
+  .st-key-body > [data-testid="stLayoutWrapper"] > .stHorizontalBlock >
+      .stColumn.stColumn:first-child {position: sticky; top: 3.75rem; z-index: 80;
+      background: var(--bg); border-bottom: 1px solid var(--line);}
+  [data-testid="stLayoutWrapper"]:has(> .st-key-rail) {position: static;}
+  .st-key-rail {padding: 8px 16px; gap: 8px;}
+  .st-key-rail .links, .st-key-rail_note {display: none;}
+  .st-key-filters summary {min-height: 44px;}
+  .st-key-filters summary p {font-size: 16px;}
+  .stMain :is(.st-key-board, .st-key-full) [class*="st-key-sec_"][class*="st-key-sec_"] {
+      padding: 20px 16px;}
+  .stMain .stTabs [class*="st-key-sec_"][class*="st-key-sec_"][class*="st-key-sec_"] {
+      padding: 20px 0;}
+  .stMain :is(.st-key-board, .st-key-full) .stTabs {padding: 8px 16px 0;}
+  [class*="st-key-pair_"] > [data-testid="stLayoutWrapper"] > .stHorizontalBlock {
+      flex-direction: column;}
+  [class*="st-key-pair_"] > [data-testid="stLayoutWrapper"] > .stHorizontalBlock >
+      .stColumn.stColumn {padding: 0; border: 0; width: 100% !important; flex: none !important;}
+  :is(.st-key-board, .st-key-full) [role="tab"] {min-height: 44px;}
+  .pair {grid-template-columns: auto 1fr;}
+  .st-key-intro {padding: 12px 16px 0;}
+  :is(.st-key-board, .st-key-full) .stTabs .stHorizontalBlock {row-gap: 28px;}
+  .st-key-reading {padding: 16px 20px;}
+}

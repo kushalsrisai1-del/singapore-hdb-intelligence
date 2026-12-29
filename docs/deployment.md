@@ -97,7 +97,21 @@ filters per visitor were not part of this test.
 | Only Home and the three new pages, 1 visitor | – | 0.18 GB (0.19 GB) |
 | Only Home and the three new pages, 5 visitors | – | 0.21 GB (0.24 GB) |
 
-The new pages read summary files of under 50 KB in total and never load the full sales table (a
+**After the redesign** (29 Dec 2026, same method, measured before and after on the same day):
+
+| Scenario | Before: steady (peak) | After: steady (peak) |
+|---|---|---|
+| **Full app, 1 visitor**, all pages opened | 522 MB (639 MB) | **421 MB (558 MB)** |
+| **Full app, 5 simultaneous visitors**, all pages opened | 683 MB (972 MB) | **453 MB (553 MB)** |
+| Harder test: 5 visitors open every tab, then each uses different Price trends filters (2 runs) | – | 470–496 MB (590–610 MB) |
+
+What made the difference, with unchanged results:
+- Home and Estimate a price read small summary files, never the full sales table.
+- Work on the full table is done for one visitor at a time, and only the small answers are kept
+  (`_small_answer` in `app/shared_data.py`).
+- Tabs are worked out only when they are opened.
+
+The pages added on 26 Dec read summary files of under 50 KB in total and never load the full sales table (a
 test enforces this). The Million-dollar flats page shares one copy of the map with the Market
 dashboard.
 
@@ -117,8 +131,8 @@ Fixes that made the difference, all with unchanged results:
 - The estimator reads only the 2017-onwards file.
 
 **Remaining risk:** if Community Cloud gives the app the minimum allowance (about 690 MB),
-one visitor fits, but only just (peak about 650 MB on Windows), and several visitors loading the Market dashboard at
-the same moment could make the full app restart. Memory use on Linux may also differ. **Fallback:** deploy
+the measured peaks fit, with about 80 MB to spare in the hardest test. More than 5 visitors at the
+same moment were not tested, and memory use on Linux may differ. **Fallback:** deploy
 `app/estimator_app.py` as the main file instead. It is the estimator alone, uses about 0.4 GB,
 and runs without installing the project.
 

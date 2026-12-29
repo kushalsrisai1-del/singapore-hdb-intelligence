@@ -125,7 +125,7 @@ def test_ranking_within_flat_type(df):
 def test_ranking_option_marks_low_sample_lighter(df):
     opt = explorer.ranking_option(explorer.ranking_data(df, 2024))
     colors = [b["itemStyle"]["color"] for b in opt["series"][0]["data"]]
-    assert colors == [explorer.TEAL_LIGHT, explorer.TEAL_LIGHT]  # both towns < 30 sales
+    assert colors == [explorer.COLORS["faint"]] * 2  # both towns < 30 sales
     json.dumps(opt)
 
 

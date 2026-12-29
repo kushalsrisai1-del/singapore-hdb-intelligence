@@ -14,6 +14,9 @@ Rules, the same as elsewhere in the project: medians, and partial months are lef
 | summary_lease.parquet         | flat type (or ALL) and remaining-lease band (2017 onwards) |
 | summary_million.parquet       | month and town, from the first year with a million-dollar sale |
 | summary_monthly.parquet       | month and flat type (or ALL), 2017 onwards |
+| summary_yearly.parquet        | year, town and flat type, all years (front page trend) |
+| summary_recent.parquet        | sale in the last 12 months (similar and recent sales) |
+| summary_form.parquet          | choice or default in the estimate form (from 2017-2025) |
 """
 
 from __future__ import annotations
@@ -27,13 +30,16 @@ import numpy as np
 import pandas as pd
 
 from hdb import config, eda
+from hdb import features as F
 from hdb.logging_utils import setup_logging
 from hdb.validate import ValidationError
 
 log = logging.getLogger("hdb.summaries")
 
 AFFORDABILITY, LEASE, MILLION, MONTHLY = "affordability", "lease", "million", "monthly"
-FILES = {name: f"summary_{name}.parquet" for name in (AFFORDABILITY, LEASE, MILLION, MONTHLY)}
+YEARLY, RECENT, FORM = "yearly", "recent", "form"
+FILES = {name: f"summary_{name}.parquet"
+         for name in (AFFORDABILITY, LEASE, MILLION, MONTHLY, YEARLY, RECENT, FORM)}
 
 ALL = "ALL"
 BAND_SIZE = 5_000          # budgets move in the same steps, so every count is exact
@@ -135,10 +141,53 @@ def build_monthly(df: pd.DataFrame) -> pd.DataFrame:
         ["month", "flat_type", "sales", "median_price"]]
 
 
+def build_yearly(df: pd.DataFrame) -> pd.DataFrame:
+    """Median price and number of sales per year for each town and flat type."""
+    d = eda.complete_months(df)
+    keys = [d["year"].astype("int64"), d["town"].astype(str), d["flat_type"].astype(str)]
+    return (d["resale_price"].astype(float).groupby(keys)
+            .agg(transactions="size", median_price="median").reset_index())
+
+
+RECENT_COLUMNS = ["month", "town", "flat_type", "block", "street_name", "storey_range",
+                  "floor_area_sqm", "flat_model", "lease_commence_year", "resale_price"]
+
+
+def build_recent(df: pd.DataFrame) -> pd.DataFrame:
+    """The sales themselves for the last 12 months, in the order of the sales table."""
+    d = recent_window(df)[RECENT_COLUMNS].reset_index(drop=True)
+    for col in ("floor_area_sqm", "lease_commence_year"):
+        d[col] = d[col].astype(float)
+    for col in ("town", "flat_type", "block", "street_name", "storey_range", "flat_model"):
+        d[col] = d[col].astype(str).astype("category")
+    return d
+
+
+def build_form(df: pd.DataFrame) -> pd.DataFrame:
+    """Choices and defaults of the estimate form, from the years the estimator learned from.
+
+    One row per `kind`: "design" (sales of a flat type and design), "size" (5%, 50% and 95%
+    points of the size), "lease" (median year the lease began) and "storey" (floor ranges).
+    """
+    d = eda.complete_months(df)
+    d = d[(d["year"] >= F.MODEL_START_YEAR) & (d["year"] <= F.VALIDATION_YEAR)]
+    kind = d["flat_type"].astype(str)
+    design = d.groupby([kind, d["flat_model"].astype(str)]).size()
+    size = d["floor_area_sqm"].astype(float).groupby(kind).quantile([0.05, 0.5, 0.95])
+    lease = d["lease_commence_year"].astype(float).groupby(kind).median()
+    rows = [("design", t, m, float(n)) for (t, m), n in design.items()]
+    rows += [("size", t, {0.05: "p5", 0.5: "median", 0.95: "p95"}[q], float(v))
+             for (t, q), v in size.items()]
+    rows += [("lease", t, "median", float(v)) for t, v in lease.items()]
+    rows += [("storey", "", s, 0.0) for s in sorted(d["storey_range"].astype(str).unique())]
+    return pd.DataFrame(rows, columns=["kind", "flat_type", "name", "value"])
+
+
 def build_all(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
     """Every summary, checked against the sales table it was built from."""
     out = {AFFORDABILITY: build_affordability(df), LEASE: build_lease(df),
-           MILLION: build_million(df), MONTHLY: build_monthly(df)}
+           MILLION: build_million(df), MONTHLY: build_monthly(df),
+           YEARLY: build_yearly(df), RECENT: build_recent(df), FORM: build_form(df)}
     check(out, df)
     return out
 
@@ -149,7 +198,7 @@ def check(summaries: dict[str, pd.DataFrame], df: pd.DataFrame) -> None:
     d = eda.complete_months(df)
     modern = d[d["year"] >= eda.MODEL_ERA_START]
     aff, lease = summaries[AFFORDABILITY], summaries[LEASE]
-    million, monthly = summaries[MILLION], summaries[MONTHLY]
+    million, monthly, form = summaries[MILLION], summaries[MONTHLY], summaries[FORM]
     n_modern = len(modern)
     n_lease = int(modern["remaining_lease_years"].notna().sum())
     is_all, lease_all = monthly["flat_type"] == ALL, lease["flat_type"] == ALL
@@ -161,11 +210,16 @@ def check(summaries: dict[str, pd.DataFrame], df: pd.DataFrame) -> None:
                                  (d["resale_price"] >= MILLION_PRICE).sum()),
         "monthly sales": (monthly.loc[is_all, "sales"].sum(), n_modern),
         "monthly sales by flat type": (monthly.loc[~is_all, "sales"].sum(), n_modern),
+        "yearly sales": (summaries[YEARLY]["transactions"].sum(), len(d)),
+        "recent sales": (len(summaries[RECENT]), len(recent_window(df))),
+        "sales behind the estimate form": (
+            form.loc[form["kind"] == "design", "value"].sum(),
+            (modern["year"] <= F.VALIDATION_YEAR).sum()),
     }
     problems = [f"{name}: {int(got):,} but the sales table has {int(want):,}"
                 for name, (got, want) in expected.items() if int(got) != int(want)]
     partial = set(df.loc[df["is_partial_month"], "month"])
-    for name in (MILLION, MONTHLY):
+    for name in (MILLION, MONTHLY, RECENT):
         if partial & set(summaries[name]["month"]):
             problems.append(f"{name}: includes a partial month")
     if problems:
@@ -271,7 +325,7 @@ def monthly_sentences(monthly: pd.DataFrame) -> list[str]:
                                          or overall < pct.min() - SAME_PCT):
             side = "rose more" if overall > pct.max() else "fell more"
             out.append(f"The overall median {side} than that of any flat type listed, which "
-                       "points to a different mix of flats being sold.")
+                       "suggests that different kinds of flats were sold.")
     return out
 
 
