@@ -48,8 +48,12 @@ def side_by_side():
 
 
 def filters(place, label: str):
-    """The page's controls: always open on a laptop, a list that opens on a phone."""
-    return place.container(key="filters").expander(label)
+    """The page's controls: always open on a laptop, a list that opens on a phone.
+
+    It must really be open on a laptop. Streamlit switches off everything inside a closed list
+    (`inert`), so styling alone would show controls that ignore every click.
+    """
+    return place.container(key="filters").expander(label, expanded=not theme.is_phone())
 
 
 def side_note(place, *texts: str) -> None:

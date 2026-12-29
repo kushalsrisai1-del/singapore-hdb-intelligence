@@ -96,3 +96,23 @@ def test_first_view_waits_for_the_styling_only_once_and_not_forever():
     assert at.session_state["_styled"] is True  # drawn although no browser answered
     at.run()
     assert not at.exception
+
+
+@pytest.mark.parametrize("page", ["affordability_app.py", "lease_app.py", "million_app.py",
+                                  "eda_app.py", "ml_app.py"])
+def test_controls_at_the_side_are_open_on_a_laptop_and_closed_on_a_phone(page):
+    """Streamlit switches off everything in a closed list, so on a laptop, where the list has no
+    button to open it, a closed one would show controls that ignore every click."""
+    at = _app(page, "light")
+    assert at.expander[0].proto.expanded
+    at.session_state["_width"] = "narrow"
+    at.run()
+    assert not at.exception
+    assert not at.expander[0].proto.expanded
+
+
+def test_the_page_width_that_opens_the_controls_is_the_one_in_the_design():
+    frame = (APP_DIR / "styles" / "frame.css").read_text("utf-8")
+    assert "(min-width: 901px)" in theme._SWITCH_JS
+    laptop = frame.split("@media (min-width: 901px) {")[1].split("@media")[0]
+    assert ".st-key-filters summary {display: none;}" in laptop

@@ -153,6 +153,8 @@ def show(fig: go.Figure, height: int = 420, legend: bool = True, title: str | No
 _SWITCH_JS = """
 const NAMES = {light: "Light", dark: "Dark"};
 let chosen = null;  // the button just pressed, until the page has its new colours
+const LAPTOP = window.matchMedia("(min-width: 901px)");  // the same width as in styles/frame.css
+const width = () => LAPTOP.matches ? "wide" : "narrow";
 
 function currentMode() {
   const app = document.querySelector(".stApp");
@@ -183,10 +185,11 @@ export default function ({ parentElement, data, setStateValue }) {
       if (home) await Promise.race([  // or the big title changes its shape when the font arrives
         document.fonts.load('600 40px "Source Serif"').catch(() => null),
         new Promise((done) => setTimeout(done, 700))]);
-      setStateValue("styled", true);
+      setStateValue("styled", width());
     };
     check();
   }
+  LAPTOP.onchange = () => setStateValue("styled", width());  // the window was resized
   if (chosen === data.mode) chosen = null;
   paint(chosen || currentMode());
 
@@ -277,11 +280,18 @@ def switch(pages: list[str]) -> None:
 # ---------------------------------------------------------------- first view
 
 _STYLED = "_styled"
+_WIDTH = "_width"
 STYLING_WAIT = 5.0  # seconds at most; a normal browser answers in under one
 
 
 def _styling_arrived() -> None:
     st.session_state[_STYLED] = True
+    st.session_state[_WIDTH] = st.session_state["theme_mode"].styled
+
+
+def is_phone() -> bool:
+    """The browser says its page is narrow. False until it is known (and in tests)."""
+    return st.session_state.get(_WIDTH) == "narrow"
 
 
 def wait_for_styling() -> None:

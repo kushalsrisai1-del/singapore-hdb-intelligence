@@ -107,6 +107,13 @@
       display: block;}
   .st-key-filters [data-testid="stExpanderDetails"] {padding: 0;}
 }
+@media (min-width: 901px) and (max-height: 610px) {
+  /* Controls taller than a very short window scroll by themselves, or the last could not be reached.
+     The extra 8px at the sides keep the outlines and slider ends whole. */
+  [data-testid="stLayoutWrapper"]:has(> .st-key-rail) {overflow-y: auto; scrollbar-width: none;
+      max-height: calc(100svh - 3.75rem - var(--cookie-line, 0px)); margin: 0 -8px;
+      padding: 0 8px; width: calc(100% + 16px); max-width: none;}
+}
 @media (max-width: 1100px) {
   [class*="st-key-reading"] [data-testid="stMarkdownContainer"] {columns: 1;}
 }
@@ -131,6 +138,10 @@
   .st-key-rail .links, .st-key-rail_note {display: none;}
   .st-key-filters summary {min-height: 44px;}
   .st-key-filters summary p {font-size: 16px;}
+  /* The open list stays at the top while scrolling, so it may take only about half of the screen.
+     Otherwise it lies over the buttons and charts below it. */
+  .st-key-filters [data-testid="stExpanderDetails"] {overflow-y: auto;
+      max-height: max(150px, calc(50svh - 130px));}
   .stMain :is(.st-key-board, .st-key-full) [class*="st-key-sec_"][class*="st-key-sec_"] {
       padding: 20px 16px;}
   .stMain .stTabs [class*="st-key-sec_"][class*="st-key-sec_"][class*="st-key-sec_"] {
