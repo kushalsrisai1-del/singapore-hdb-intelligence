@@ -58,6 +58,16 @@ def floors(storey: str) -> str:
     return "Floors {}–{}".format(*ES.parse_storey_range(storey))
 
 
+@st.cache_data(show_spinner=False, max_entries=200, ttl=86_400)
+def price_steps(flat: FlatDetails) -> tuple[float, pd.DataFrame]:
+    """The average estimate and the steps to this flat's price. Slow, so worked out once."""
+    model, meta, opts, misses = shared_data.estimator_parts()
+    with threadpool_limits(1):  # one flat needs one thread
+        found = ES.estimate(model, load_explainer(), flat, shared_data.price_index(), meta, opts,
+                            misses)
+    return found.base_price, found.steps
+
+
 model, meta, opts, misses = shared_data.estimator_parts()
 today = date.today()
 
@@ -103,8 +113,8 @@ details = FlatDetails(town, flat_type, flat_model, float(area), *ES.parse_storey
                       int(lease_start), pd.Timestamp(year=sale_year, month=month, day=1))
 if clicked or SS.pop("_quick_choice", False) or "result" not in SS:
     try:
-        with threadpool_limits(1):  # one flat needs one thread
-            found = ES.estimate(model, load_explainer(), details, shared_data.price_index(), meta,
+        with threadpool_limits(1):  # the price is quick; its steps follow at the end of the page
+            found = ES.estimate(model, None, details, shared_data.price_index(), meta,
                                 opts, misses)
         SS["result"] = {"details": details, "estimate": found, "error": None}
     except ValueError as exc:
@@ -117,7 +127,7 @@ waiting = result["details"] != details
 RIGHT = right.container(key="est_right")
 if result["error"]:
     RIGHT.error(f"Please check the details: {result['error']}")
-    st.stop()
+    notices.stop_page()
 est: ES.Estimate = result["estimate"]
 flat: FlatDetails = result["details"]  # what was estimated, even if the form has changed since
 flat_storey = f"{flat.storey_lower:02d} TO {flat.storey_upper:02d}"
@@ -221,26 +231,7 @@ def staircase(steps: pd.DataFrame) -> str:
 FULL = ui.full()
 with FULL, ui.pair("a", [2.1, 1]) as (left, right):
     with ui.cell("steps", left):
-        steps = words.label_steps(est.steps)
-        big = steps.loc[steps["dollar_effect"].abs().idxmax()]
-        st.html(f'<h2 id="steps">How we got there, step by step</h2><p class="sub">{big["label"]} '
-                f'made the biggest difference: about {money(abs(big["dollar_effect"]))} '
-                f'{"up" if big["dollar_effect"] > 0 else "down"}</p>')
-        st.html(staircase(steps))
-        st.html('<p class="small">We start from the average estimate for 100 flats sold in '
-                "2017–2025. Green moves the price up and red moves it down. The steps add up "
-                "exactly to the estimate. The scale starts above $0 so the small steps can be "
-                "seen. They show how our estimator works, not what is certain to change a real "
-                "price.</p>")
-        with st.expander("The biggest steps in words"):
-            up, down = ES.factor_sentences(steps, flat)
-            a, b = st.columns(2)
-            for col, title, kind, mark, lines in (
-                    (a, "Pushed the estimate up", "factor-up", "▲", up),
-                    (b, "Pushed the estimate down", "factor-down", "▼", down)):
-                col.markdown(f"**{title}**" + ("".join(
-                    f"<div class='{kind}'>{mark} {s}</div>" for s in lines) or ": nothing"
-                ).replace("$", "\\$"), unsafe_allow_html=True)
+        steps_place = st.empty()
     with ui.cell("trust", right):
         windows = "".join(f'<i class="{"a" if i < 50 else "m" if i < 89 else ""}"></i>'
                           for i in range(100))
@@ -308,3 +299,38 @@ if len(closest):
         st.html('<p class="small">Closest by size, design, lease, floor level and date, within 10 '
                 f"square metres. Median price: {words.MEDIAN}. {older}These sales are not used to "
                 "make the estimate.</p>")
+
+
+# ================================================================ the steps, worked out last
+
+
+def draw_steps() -> None:
+    steps = words.label_steps(est.steps)
+    big = steps.loc[steps["dollar_effect"].abs().idxmax()]
+    st.html(f'<h2 id="steps">How we got there, step by step</h2><p class="sub">{big["label"]} '
+            f'made the biggest difference: about {money(abs(big["dollar_effect"]))} '
+            f'{"up" if big["dollar_effect"] > 0 else "down"}</p>')
+    st.html(staircase(steps))
+    st.html('<p class="small">We start from the average estimate for 100 flats sold in '
+            "2017–2025. Green moves the price up and red moves it down. The steps add up "
+            "exactly to the estimate. The scale starts above $0 so the small steps can be "
+            "seen. They show how our estimator works, not what is certain to change a real "
+            "price.</p>")
+    with st.expander("The biggest steps in words"):
+        up, down = ES.factor_sentences(steps, flat)
+        a, b = st.columns(2)
+        for col, title, kind, mark, lines in (
+                (a, "Pushed the estimate up", "factor-up", "▲", up),
+                (b, "Pushed the estimate down", "factor-down", "▼", down)):
+            col.markdown(f"**{title}**" + ("".join(
+                f"<div class='{kind}'>{mark} {s}</div>" for s in lines) or ": nothing"
+            ).replace("$", "\\$"), unsafe_allow_html=True)
+
+
+if est.steps is None:  # the page is ready to use; this part takes a few seconds
+    with steps_place.container():
+        st.html('<h2 id="steps">How we got there, step by step</h2>'
+                '<p class="sub">Working out the steps…</p>')
+    est.base_price, est.steps = price_steps(flat)
+with steps_place.container(key="stepsbox"):
+    draw_steps()

@@ -30,7 +30,8 @@ def year_label(year: int) -> str:
 
 HEAD = ui.header("Million-dollar flats",
                  f"See how many flats sold for $1,000,000 or more, and where, up to "
-                 f"{latest:%B %Y}", "million")
+                 f"{latest:%B %Y}", "million",
+                 has_figure=True)
 RAIL, BOARD = ui.side_by_side()
 last, before = years.iloc[-1], years.iloc[-2]
 ui.figure(HEAD, f"Sold in {year_label(int(last['year']))}", f"{last['million_sales']:,.0f}",

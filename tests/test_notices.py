@@ -93,6 +93,8 @@ def test_notices_survive_a_page_that_stops_early_in_the_full_app():
     at.multiselect(key="f_types").set_value(["MULTI-GENERATION"]).run()
     assert any("No sales match" in w.value for w in at.warning)  # st.stop() reached
     _assert_notices_once(at)
+    # the footer waits for this to show
+    assert html(at).count('class="page-drawn drawn-market"') == 1
 
 
 @needs_data
@@ -168,3 +170,15 @@ def test_information_pages_state_the_key_facts_and_show_no_email():
         for fact in expected:
             assert fact in text, (page, fact)
         assert not re.search(r"[\w.+-]+@[\w-]+\.\w+", text), page
+
+
+@needs_data
+def test_footer_shows_after_the_page_and_never_stays_hidden():
+    text = html(_run("streamlit_app.py"))
+    assert text.count('class="page-drawn drawn-home"') == 1
+    assert ":has(.drawn-home)" in text
+    assert "show-footer 1ms 6s forwards" in text  # shows by itself if a page never finishes
+
+
+def test_estimator_run_on_its_own_never_hides_the_footer():
+    assert "visibility: hidden" not in html(_run("estimator_app.py"))

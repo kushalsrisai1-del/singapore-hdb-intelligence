@@ -7,6 +7,7 @@ through `c()` on every run and never store them when a module is imported.
 
 from __future__ import annotations
 
+import time
 from pathlib import Path
 
 import plotly.graph_objects as go
@@ -174,6 +175,18 @@ export default function ({ parentElement, data, setStateValue }) {
   const buttons = parentElement.querySelectorAll("button");
   const paint = (mode) => buttons.forEach(
     (b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+  if (!data.styled) {  // tell the server when the page has its styling (see wait_for_styling)
+    const check = async () => {
+      if (!getComputedStyle(document.documentElement).getPropertyValue("--pad"))
+        return setTimeout(check, 20);
+      const home = !data.pages.includes(window.location.pathname.split("/").filter(Boolean).pop());
+      if (home) await Promise.race([  // or the big title changes its shape when the font arrives
+        document.fonts.load('600 40px "Source Serif"').catch(() => null),
+        new Promise((done) => setTimeout(done, 700))]);
+      setStateValue("styled", true);
+    };
+    check();
+  }
   if (chosen === data.mode) chosen = null;
   paint(chosen || currentMode());
 
@@ -255,6 +268,34 @@ def switch(pages: list[str]) -> None:
         st.html("<style>.st-key-theme_switch {position: fixed; top: 12px; right: 56px; "
                 "width: auto; z-index: 999991; gap: 0;}</style>")
         _switch(key="theme_mode", data={
-            "mode": mode(), "pages": pages,
+            "mode": mode(), "pages": pages, "styled": bool(st.session_state.get(_STYLED)),
             "themes": {name: _streamlit_theme(name) for name in PALETTES}},
-                on_mode_change=lambda: None, width="content", height="content")
+                on_mode_change=lambda: None, on_styled_change=_styling_arrived,
+                width="content", height="content")
+
+
+# ---------------------------------------------------------------- first view
+
+_STYLED = "_styled"
+STYLING_WAIT = 5.0  # seconds at most; a normal browser answers in under one
+
+
+def _styling_arrived() -> None:
+    st.session_state[_STYLED] = True
+
+
+def wait_for_styling() -> None:
+    """First view of a visit: draw the content only when the browser has the styling.
+
+    Without this, a slow phone shows the plain page first and then jumps to the designed one.
+    The browser's answer starts a new run, which ends this one at the next `place.empty()`. If
+    no answer comes, the page is drawn anyway.
+    """
+    place = st.empty()  # always drawn, so the elements after it keep their position
+    if st.session_state.get(_STYLED):
+        return
+    end = time.monotonic() + STYLING_WAIT
+    while time.monotonic() < end:
+        time.sleep(0.02)
+        place.empty()
+    st.session_state[_STYLED] = True

@@ -13,10 +13,12 @@ import streamlit as st
 import theme
 
 
-def header(title: str, purpose: str, picture: str, *styles: str, wide: bool = False):
+def header(title: str, purpose: str, picture: str, *styles: str, wide: bool = False,
+           has_figure: bool = False):
     """Picture, page title and one sentence saying what the page helps you do.
 
     Returns the place for the page's main figure (see `figure`). `wide`: a long title.
+    `has_figure`: the page fills that place.
     """
     theme.page("frame", *styles)
     with st.container(key="headbox"):
@@ -24,7 +26,12 @@ def header(title: str, purpose: str, picture: str, *styles: str, wide: bool = Fa
         with st.container(key="head_text"):
             st.html(f'<div class="{"wide" if wide else "short"}"><h1>{title}</h1>'
                     f'<p class="lead">{purpose}</p></div>')
-            return st.empty()
+            place = st.empty()
+            if has_figure:  # its space is kept, so the picture below it on a phone never moves
+                place.html('<div style="visibility: hidden" aria-hidden="true"><div class="bigl">'
+                           '&nbsp;</div><div class="bign">&nbsp;</div><div class="chg">&nbsp;'
+                           "</div></div>")
+            return place
 
 
 def figure(place, label: str, value: str, change: str = "") -> None:
@@ -70,6 +77,13 @@ def pair(key: str, widths=2):
     """Cells next to each other on a laptop and below each other on a phone."""
     with st.container(key=f"pair_{key}"):
         yield st.columns(widths)
+
+
+def chart_place(key: str, height: int):
+    """A place that already has the height of its chart, so nothing moves when it is drawn."""
+    place = st.container(key=f"place_{key}")
+    place.html(f"<style>.st-key-place_{key} {{min-height: {height}px; gap: 0;}}</style>")
+    return place
 
 
 def facts(items: list[tuple[str, str, str]]) -> None:

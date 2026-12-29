@@ -184,3 +184,20 @@ def test_selected_model_shap_adds_up_to_prediction():
     assert np.allclose(np.exp(expl.raw_prediction), model.predict(rows))
     assert expl.additivity_error() < 1e-8
     assert explainer.features == meta["encoded_feature_order"]
+
+
+def test_repeated_rows_are_asked_once_and_the_answer_is_the_same():
+    rng = np.random.default_rng(4)
+    bg = rng.integers(0, 3, size=(30, 5)).astype(float)
+    x = np.array([1.0, 2.0, 0.0, 1.0, 2.0])
+    asked = []
+
+    def f(a):
+        asked.append(len(a))
+        return np.exp(a[:, 0] * 0.3) * a[:, 1] + a[:, 2] * a[:, 3] - a[:, 4] ** 2
+
+    engine = X.ExactShapley(f, bg)
+    asked.clear()
+    phi = engine.shap_values(x)[0]
+    assert sum(asked) < 2 ** 5 * len(bg)
+    assert np.allclose(phi, brute_force_shapley(f, x, bg))

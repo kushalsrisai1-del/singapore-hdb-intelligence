@@ -51,6 +51,9 @@
 :is(.st-key-board, .st-key-full) [class*="st-key-sec_"] {padding: 20px 0 20px var(--gap);
     gap: 12px; background: none; border-bottom: 1px solid var(--line);}
 .st-key-full [class*="st-key-sec_"] {padding-left: 0;}
+/* Compare towns: parts that redraw on their own keep the spacing of their cell */
+:is(.st-key-sec_rank, .st-key-sec_heat, .st-key-sec_trend) > [data-testid="stLayoutWrapper"] >
+    [data-testid="stVerticalBlock"] {gap: 12px;}
 [class*="st-key-pair_"] > [data-testid="stLayoutWrapper"] > .stHorizontalBlock {gap: 0;
     border-bottom: 1px solid var(--line);}
 [class*="st-key-pair_"] [class*="st-key-sec_"] {border-bottom: 0;}

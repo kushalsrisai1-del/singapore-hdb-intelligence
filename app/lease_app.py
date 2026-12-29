@@ -23,7 +23,8 @@ lease = shared_data.summary(S.LEASE)
 latest = shared_data.latest_summary_month()
 
 HEAD = ui.header("Lease left on a flat",
-                 "See how prices differ when a flat has fewer years left", "lease")
+                 "See how prices differ when a flat has fewer years left", "lease",
+                 has_figure=True)
 RAIL, BOARD = ui.side_by_side()
 
 # Only flat types with enough 90+ year flats to compare against

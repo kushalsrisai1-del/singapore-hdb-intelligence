@@ -139,3 +139,17 @@ def test_bar_that_stays_in_view_makes_a_new_estimate():
     assert at.selectbox(key="town").value == "BEDOK"
     assert _shown_estimate(at) == round(_expected_price(at))
     assert "What similar flats in Bedok sold for" in html(at)
+
+
+def test_steps_follow_the_price_and_add_up_to_it():
+    at = _app()
+    text = html(at)
+    assert "Working out the steps" not in text  # replaced by the finished steps
+    est = at.session_state["result"]["estimate"]
+    assert est.base_price + est.steps["dollar_effect"].sum() == pytest.approx(est.price)
+    assert text.count('class="stair num"') == 1
+    _widget(at, "selectbox", "town").set_value("BEDOK").run()
+    at.button(key="go").click().run()
+    new = at.session_state["result"]["estimate"]
+    assert new.price != est.price
+    assert new.base_price + new.steps["dollar_effect"].sum() == pytest.approx(new.price)

@@ -26,11 +26,18 @@ _PICTURE = """<picture>
 <source media="(max-width: 900px)" srcset="app/static/hero-{name}-phone.webp">
 <img class="{name}" src="app/static/hero-{name}.webp" width="2304" height="1536" alt="{alt}"
 {extra}></picture>"""
-_HERO = ('<div class="scene">'
-         + _PICTURE.format(name="light", extra='fetchpriority="high"', alt=(
-             "Blue ink drawing of an HDB estate with tall blocks, an MRT train and trees"))
-         + _PICTURE.format(name="dark", extra="", alt="")
-         + "</div>")
+_ALT = "Blue ink drawing of an HDB estate with tall blocks, an MRT train and trees"
+
+
+def _pictures() -> str:
+    """Both pictures (for the soft crossfade), the one in view first."""
+    def one(name: str, alt: str) -> str:
+        first = "high" if theme.mode() == name else "low"
+        return _PICTURE.format(name=name, alt=alt, extra=f'fetchpriority="{first}"')
+
+    return f'<div class="scene">{one("light", _ALT)}{one("dark", "")}</div>'
+
+
 # Heights of the charts: the cards of the second screen share the height of the window
 _CARDS = "max(600px, calc(var(--vh) - 234px))"
 _MAP = "clamp(240px, 20.3vw, 430px)"
@@ -57,7 +64,7 @@ def _text(html: str) -> None:
 
 def _hero(pages: dict) -> None:
     with st.container(key="hero"):
-        st.html(_HERO)
+        st.html(_pictures())
         with st.container(key="hero_text"):
             st.html('<h1 class="title"><span>SG HDB </span><span>Intelligence</span></h1>'
                     '<div class="say"><b>Know what a flat is really worth</b><p>See what HDB '

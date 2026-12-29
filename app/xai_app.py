@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 
+import notices
 import numpy as np
 import page_ui as ui
 import pandas as pd
@@ -121,11 +122,12 @@ def explain_row(row_json: str) -> dict:
 R = load_reports()
 if R is None:
     st.error("The saved results are missing. Run `python -m hdb.explain_report` first.")
-    st.stop()
+    notices.stop_page()
 S = R["summary"]
 
 HEAD = ui.header("How the price is worked out", "See which details push an estimate up or down",
-                 "how", wide=True)
+                 "how", wide=True,
+                 has_figure=True)
 strongest = R["gi"].sort_values("approx_pct_effect").iloc[-1]
 ui.figure(HEAD, f"{words.DETAILS[strongest['feature']]} matters most",
           f"{strongest['approx_pct_effect']:.0f}%", "typical change")

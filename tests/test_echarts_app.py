@@ -7,6 +7,8 @@ import pytest
 
 from hdb import config
 
+from .conftest import html
+
 pytestmark = pytest.mark.skipif(
     not (config.PROCESSED_DIR / config.RESALE_RECENT_FILE).exists(),
     reason="processed data not built; run `python -m hdb.pipeline`",
@@ -38,3 +40,11 @@ def test_explorer_page_handles_filters_and_empty_selection():
     at.selectbox(key="ex_rank_year").set_value(1990).run()
     at.selectbox(key="ex_rank_type").set_value("MULTI-GENERATION").run()
     assert not at.exception
+
+
+def test_every_chart_has_its_space_before_it_is_drawn():
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file(PAGE, default_timeout=120)
+    at.run()
+    for name in ("rank", "heat", "trend"):
+        assert f".st-key-place_{name} {{min-height: " in html(at)

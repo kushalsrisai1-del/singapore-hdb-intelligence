@@ -173,3 +173,10 @@
 @media(min-width:1021px) and (max-width:1100px) {
   .sr {column-gap: 12px;}
 }
+
+/* The steps keep the spacing of their cell */
+.st-key-stepsbox {gap: 12px;}
+
+/* Below each other: the steps keep their space while they are worked out */
+@media (max-width: 1020px) {.st-key-sec_steps {min-height: 930px;}}
+@media (max-width: 480px) {.st-key-sec_steps {min-height: 980px;}}

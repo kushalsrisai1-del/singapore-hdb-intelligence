@@ -89,3 +89,10 @@ def test_every_page_draws_its_charts_in_the_dark_colours(page):
     for spec in charts:
         assert theme.PALETTES["dark"]["text"] in spec
         assert theme.PALETTES["light"]["accent"] not in spec
+
+
+def test_first_view_waits_for_the_styling_only_once_and_not_forever():
+    at = _app("", "light")
+    assert at.session_state["_styled"] is True  # drawn although no browser answered
+    at.run()
+    assert not at.exception

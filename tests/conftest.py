@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import sys
+
 import pandas as pd
 import pytest
 
@@ -9,6 +11,13 @@ from hdb.config import get_dataset
 
 HEADER = ["month", "town", "flat_type", "block", "street_name", "storey_range",
           "floor_area_sqm", "flat_model", "lease_commence_date", "resale_price"]
+
+
+@pytest.fixture(autouse=True)
+def no_browser_to_wait_for(monkeypatch):
+    """The app waits for the browser's styling on a first view; in tests no browser answers."""
+    if "theme" in sys.modules:
+        monkeypatch.setattr(sys.modules["theme"], "STYLING_WAIT", 0.0)
 
 
 def make_raw(rows: list[list[str]], with_lease: bool = False) -> pd.DataFrame:

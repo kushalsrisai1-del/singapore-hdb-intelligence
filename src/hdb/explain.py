@@ -99,12 +99,13 @@ class ExactShapley:
         """v(S) for every combination S, for one row x. Shape (2^M,)."""
         bg = self.background
         hybrid = np.where(self.masks[:, None, :], x[None, None, :], bg[None, :, :])
-        flat = hybrid.reshape(-1, self.n_features)
+        # Many mixed rows are the same (x and a background flat share a value): ask once
+        flat, back = np.unique(hybrid.reshape(-1, self.n_features), axis=0, return_inverse=True)
         out = np.empty(len(flat))
         step = self.max_rows_per_call
         for start in range(0, len(flat), step):
             out[start:start + step] = self.predict_fn(flat[start:start + step])
-        return out.reshape(len(self.masks), len(bg)).mean(axis=1)
+        return out[back.ravel()].reshape(len(self.masks), len(bg)).mean(axis=1)
 
     def shap_values(self, X: np.ndarray) -> np.ndarray:
         """SHAP values for each row of X. Shape (n x M)."""

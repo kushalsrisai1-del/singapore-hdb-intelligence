@@ -179,7 +179,7 @@ python -m hdb.train             # model experiments and comparison (~5 min)
 python -m hdb.selection         # selected 8-input model; the 2026 test runs once only
 python -m hdb.explain_report    # SHAP explanations (~6 min)
 python -m hdb.update            # check data.gov.sg for new data (safe, validated)
-pytest                          # 293 tests, no network needed
+pytest                          # 299 tests, no network needed
 ```
 
 ## Project structure
@@ -195,7 +195,7 @@ src/hdb/        ingest, clean, validate, summaries, pipeline,
                 model_results, experiment_remaining_lease       (machine learning)
                 explain, explain_report                         (explainable AI)
                 predict, estimator                              (prediction interface)
-tests/          293 tests (unit, end-to-end, app workflow, leakage, SHAP, safe updates)
+tests/          299 tests (unit, end-to-end, app workflow, leakage, SHAP, safe updates)
 data/processed/ cleaned data used by the app (raw downloads are not committed)
 models/selected/ the production model (4.8 MB)
 reports/        quality reports, figures, model and explanation results

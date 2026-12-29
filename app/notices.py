@@ -28,6 +28,7 @@ NON_AFFILIATION = (
 COOKIE_NOTICE = "Streamlit, which hosts this site, uses cookies. We add none."
 _FULL_APP = theme.IN_FULL_APP
 _COOKIES_OK = "_cookie_notice_closed"
+_ADDRESS = "_page_address"
 
 
 def access_date(manifest: Path | None = None) -> date:
@@ -103,10 +104,36 @@ def _draw(information: dict | None = None) -> None:
             st.page_link(page)
 
 
-def render(information: dict) -> None:
-    """For the full app: draw the notices and tell pages they are already shown."""
+def render(information: dict, page: str = "") -> None:
+    """For the full app: draw the notices and tell pages they are already shown.
+
+    The footer keeps its place but is only shown once the page above it is drawn. Otherwise it
+    would appear at the top first and jump down. It always shows after 6 seconds.
+    `page`: the page's address, so the end of the previous page does not count.
+    """
     st.session_state[_FULL_APP] = True
+    st.session_state[_ADDRESS] = page
+    # Drawn means: this page's end has arrived and its title is there. After a click in the menu
+    # the browser removes the old page, with its title, before the server has answered.
+    drawn = f":has(.stMain h1):has(.drawn-{page or 'home'})"
+    st.html("<style>@keyframes show-footer {to {visibility: visible;}}"
+            f".stApp:not({drawn}) :is(.st-key-notices, :has(> .st-key-notices)) "
+            "{visibility: hidden; animation: show-footer 1ms 6s forwards;}</style>")
     _draw(information)
+
+
+def stop_page() -> None:
+    """Use this instead of st.stop(), after which nothing more can be drawn."""
+    page_is_drawn()
+    st.stop()
+
+
+def page_is_drawn() -> None:
+    """Called when the page has been drawn: the footer may show."""
+    with st.container(key="page_drawn"):
+        st.html("<style>[data-testid=\"stLayoutWrapper\"]:has(> .st-key-page_drawn) "
+                "{position: absolute;}</style>")
+        st.html(f'<i class="page-drawn drawn-{st.session_state.get(_ADDRESS) or "home"}"></i>')
 
 
 def render_if_standalone() -> None:

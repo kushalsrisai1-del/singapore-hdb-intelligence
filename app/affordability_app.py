@@ -26,7 +26,8 @@ latest = shared_data.latest_summary_month()
 
 HEAD = ui.header("What can I afford?",
                  f"See which towns and flat types fit your budget, from sales in the 12 months to "
-                 f"{latest:%B %Y}", "afford")
+                 f"{latest:%B %Y}", "afford",
+                 has_figure=True)
 RAIL, BOARD = ui.side_by_side()
 with ui.filters(RAIL, "Your budget and flat types"):
     budget = st.number_input("Your budget in Singapore dollars", min_value=200_000,

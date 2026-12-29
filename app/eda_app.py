@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 
 import charts
+import notices
 import numpy as np
 import page_ui as ui
 import pandas as pd
@@ -62,7 +63,8 @@ def heading(text: str, anchor: str, sentence: str = "") -> None:
 # ---------------------------------------------------------------- header and choices
 
 HEAD = ui.header("Price trends", "See how HDB resale prices have changed since 1990", "trends",
-                 "market")
+                 "market",
+                 has_figure=True)
 RAIL, BOARD = ui.side_by_side()
 quality = json.loads((config.REPORTS_DIR / "data_quality.json").read_text("utf-8"))
 facts = shared_data.table_facts()
@@ -104,7 +106,7 @@ CHOICE = (years, tuple(sorted(towns)), tuple(sorted(flat_types)))
 if not shared_data.sales_count(CHOICE):
     BOARD.container(key="sec_empty").warning(
         "No sales match your choices. Pick more years or press **Show everything again**.")
-    st.stop()
+    notices.stop_page()
 
 yearly = shared_data.trend(CHOICE, "Y")
 complete = yearly[yearly["is_complete"]]

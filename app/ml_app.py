@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 
+import notices
 import page_ui as ui
 import pandas as pd
 import plotly.express as px
@@ -101,14 +102,15 @@ def largest(model_key: str) -> dict[str, pd.DataFrame]:
 R = load()
 if R is None:
     st.error("The saved results are missing. Run `python -m hdb.train` first.")
-    st.stop()
+    notices.stop_page()
 
 cfg, cmp_df = R["cfg"], R["cmp"]
 best = M.CURRENT
 models_present = [m for m in MODEL_ORDER if m in cmp_df["model"].unique()]
 
 HEAD = ui.header("How accurate is it?", "See how close our estimates came to real sale prices",
-                 "how")
+                 "how",
+                 has_figure=True)
 RAIL, BOARD = ui.side_by_side()
 with ui.filters(RAIL, "Choose a check and a method"):
     split = st.radio("Which check?", list(SPLIT_LABELS), format_func=SPLIT_LABELS.get,

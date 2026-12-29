@@ -10,7 +10,6 @@ collected from visitors: every page only reads files shipped with the app.
 from __future__ import annotations
 
 import sys
-import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -68,10 +67,11 @@ def build_navigation():
 if True:  # Streamlit executes this file as a script on every rerun
     page = build_navigation()
     theme.apply()
-    if "_styled" not in st.session_state:  # first view: let the styling arrive before the
-        st.session_state["_styled"] = True  # content, so nothing moves while the page fills in
-        time.sleep(0.25)
     theme.switch([p.url_path for p in (*PAGES.values(), *INFORMATION.values()) if p.url_path])
+    theme.wait_for_styling()
     # Before the page runs, so st.stop() in a page cannot hide them
-    notices.render(INFORMATION)
-    page.run()
+    notices.render(INFORMATION, page.url_path)
+    try:
+        page.run()
+    finally:  # also after an error in the page
+        notices.page_is_drawn()
