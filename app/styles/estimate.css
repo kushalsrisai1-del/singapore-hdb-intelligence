@@ -164,3 +164,9 @@
     font-size: 15px; line-height: 1.45; color: var(--on);}
 .res .r span b {display: inline; font-size: 15px;}
 .st-key-pair_a {scroll-margin-top: 8rem;}
+
+/* Medium-width windows: the button's full text always fits, on two lines when very narrow */
+@media(min-width:901px) and (max-width:1300px) {
+  .st-key-go button {padding: 0 8px;}
+  .st-key-go button p {font-size: 15px; line-height: 1.2; white-space: normal; overflow: visible;}
+}
