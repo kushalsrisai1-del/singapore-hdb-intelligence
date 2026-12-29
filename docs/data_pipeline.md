@@ -83,13 +83,13 @@ data.gov.sg ──ingest.py──> data/raw/*.csv, *.geojson + manifest.json
 
 ## Summary files
 
-Home, Estimate a price, Affordability, Lease decay and Million-dollar flats read these instead of the full sales
-table, which keeps the app's memory use low. The partial month is always left out.
+Home, Estimate a price, What can I afford?, Lease left on a flat and Million-dollar flats read
+these instead of the full sales table, which keeps the app's memory use low. The partial month is always left out.
 
 | File in `data/processed/` | One row per | Used by |
 |---|---|---|
-| `summary_affordability.parquet` | Town, flat type and $5,000 price band, last 12 complete months. Budgets move in the same steps, so counts are exact | Affordability |
-| `summary_lease.parquet` | Flat type (or all) and remaining-lease band, 2017 onwards | Lease decay |
+| `summary_affordability.parquet` | Town, flat type and $5,000 price band, last 12 complete months. Budgets move in the same steps, so counts are exact | Home, What can I afford? |
+| `summary_lease.parquet` | Flat type (or all) and remaining-lease band, 2017 onwards | Lease left on a flat |
 | `summary_million.parquet` | Month and town, from the first year with a sale of $1,000,000 or more | Million-dollar flats |
 | `summary_monthly.parquet` | Month and flat type (or all), 2017 onwards | Home, Price trends |
 | `summary_yearly.parquet` | Year, town and flat type, from 1990 | Home (price trend card) |

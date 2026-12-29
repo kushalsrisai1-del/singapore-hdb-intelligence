@@ -13,7 +13,7 @@ They are stored in `reports/ml/`. Re-running gives the same results (fixed rando
 ```powershell
 python -m hdb.pipeline --skip-download   # if processed data is missing
 python -m hdb.train                      # experiments, final models, reports
-streamlit run app/ml_app.py --server.port 8502   # evaluation preview
+streamlit run app/ml_app.py --server.port 8502   # "How accurate is it?" page
 ```
 
 ## 1. Problem and approach

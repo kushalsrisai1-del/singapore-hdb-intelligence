@@ -9,7 +9,7 @@ All numbers below come from `python -m hdb.eda_report` and are stored in
 ```powershell
 python -m hdb.pipeline --skip-download   # if processed data is missing
 python -m hdb.eda_report                 # charts, tables, summary
-streamlit run app/eda_app.py             # interactive preview at http://localhost:8501
+streamlit run app/eda_app.py             # the Price trends page at http://localhost:8501
 ```
 
 ## Method (and why)
@@ -177,20 +177,19 @@ Average monthly transactions: 1,652 (Sep 2011 – Feb 2012, approval date) vs 2,
 **Volume comparisons across March 2012 are not like-for-like; price comparisons are
 much less affected.**
 
-## Interactive dashboard (EDA preview)
+## Price trends page
 
-`streamlit run app/eda_app.py` opens http://localhost:8501. Sidebar filters (years, flat types,
-towns) apply to every tab unless a chart says otherwise. Every chart has a short explanation
-underneath. Warning chips under the title show limitations that apply to the selected years.
+The analysis is shown on the app's **Price trends** page (`app/eda_app.py`; it can also run on its
+own with the command above). The filters for years, flat types and towns apply to every chart
+unless the text beside it says otherwise.
 
-| Tab | Contents |
+| Part | Contents |
 |---|---|
-| Overview | Key figures, price trend (yearly/quarterly/monthly, price or per sqm, optional split by flat type), median vs official index, transactions per year |
-| Towns | Map and ranking for one year (all flat types or within one type), towns over time, growth between two years |
-| Flat types | Price and price-per-sqm boxes for one year, summary table, flat type mix over time |
-| Price drivers | Storey and lease like-for-like (2017+), floor area vs price for one year, correlation heatmap |
-| Data quality | Coverage by year, partial 2026, March 2012 change, unusual records and decisions |
-| Method & limitations | Method, correlation vs causation, full limitations list, data source and licence |
+| Prices | Price trend and number of sales by year, quarter or month, as median price or price per square metre, and the latest month in brief |
+| Towns | Map and ranking of price per square metre for the latest complete year |
+| Flat types | How prices spread for each flat type |
+| Index | Our median price beside HDB's official price index |
+| Look closer | One line per flat type, towns over time, what affects price, checking the data, method and limits |
 
 ## Limitations
 

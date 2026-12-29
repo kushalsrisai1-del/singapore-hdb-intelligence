@@ -10,7 +10,7 @@ Approved at the end of Milestone 1 (15 Dec 2026), with these corrections.
 4. Machine learning: **done**
 5. Explainable AI: **done**
 6. Prediction interface: **done**
-7. Deployment, automation and production readiness: **done** (not yet published)
+7. Deployment, automation and production readiness: **done** (live since 23 Dec 2026)
 
 Each milestone needs approval before the next one starts.
 

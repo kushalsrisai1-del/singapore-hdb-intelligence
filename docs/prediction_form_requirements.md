@@ -4,6 +4,9 @@ The form collects details an owner or buyer knows. `src/hdb/predict.py` turns th
 selected model's 8 inputs (`build_model_input`, `predict_price`). The tests in
 `tests/test_selection.py` confirm the form reproduces the saved 2026 test predictions exactly.
 
+The page uses plainer labels: **Flat design** (flat model), **Square metres** (floor area),
+**Floor level** (storey range) and **Year the lease began** (lease start year).
+
 ## Fields
 
 | Field shown to user | Type | Allowed values | Becomes model input |

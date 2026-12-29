@@ -11,7 +11,7 @@ are archived in `reports/archive/xai_m4_9_inputs/`. Explaining a model never cha
 
 ```powershell
 python -m hdb.explain_report                     # explanations, checks, experiments
-streamlit run app/xai_app.py --server.port 8503  # XAI preview
+streamlit run app/xai_app.py --server.port 8503  # "How the price is worked out" page
 ```
 
 ## 1. The model being explained

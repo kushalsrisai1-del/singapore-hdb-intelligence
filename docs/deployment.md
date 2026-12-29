@@ -19,7 +19,7 @@ flowchart LR
         E["Actions: monthly data update\n(check → stage → validate → swap)"]
     end
     subgraph sc["Streamlit Community Cloud"]
-        F["Public web app (9 main pages)\nHome · Estimator · Affordability\nMarket dashboard · Lease decay\nMillion-dollar flats\nModel evaluation · Explanations\nInteractive Explorer\nAbout · Privacy · Terms"]
+        F["Public web app (9 main pages)\nHome · Estimate a price\nWhat can I afford? · Compare towns\nPrice trends · Lease left on a flat\nMillion-dollar flats\nHow accurate is it?\nHow the price is worked out\nAbout · Privacy · Terms"]
     end
     V(("Visitors\nno login"))
     A -- "metadata check + download" --> E
@@ -39,7 +39,7 @@ flowchart LR
 | Data source | data.gov.sg APIs | Free; an optional API key raises rate limits |
 
 **Why the data lives in the repository:** Community Cloud copies the repository into the app
-and has no persistent storage of its own. Committing the processed files (22 MB) means the app
+and has no persistent storage of its own. Committing the processed files (16 MB) means the app
 starts in seconds and never depends on data.gov.sg being up when a visitor arrives. Raw
 downloads (82 MB) are never committed.
 
@@ -51,30 +51,36 @@ nothing.
 
 ## 2. Data freshness shown to visitors
 
-- **Home page:** shows the latest complete month and names any partial month. Currently:
-  "transactions up to **2026-11** (2026-12 is still being registered and is left out of
-  trends)". It also shows when the sources were last checked.
+- **Home:** shows the latest complete month (currently November 2026).
+- **About page:** gives the latest complete month, names any month still being recorded, and shows
+  when the data was built or the sources were last checked.
 - **Partial months:** December 2026 has 935 rows at build time (1,037 after the next update)
   against about 2,100 in a normal month. It is flagged and excluded from every trend, chart and
   model input.
-- **Estimator:** shows which price-index quarter was used (currently 2026Q3, the latest
+- **Estimate a price:** "What the estimate uses" names the price-index quarter (currently July to
+  September 2026, the latest
   published before the sale quarter).
-- **Limitations:** model limitations and the "not a valuation" notice appear on the home page,
-  the estimator and the explanations page.
+- **Limitations:** model limitations and the "not a valuation" notice appear on Estimate a price,
+  How accurate is it? and How the price is worked out. The footer of every page says estimates are
+  not official valuations.
 
 ## 3. Free-service limits (checked 16 Dec 2026) and risks
 
 | Service | Relevant limits (official docs) | Our measured usage | Risk and mitigation |
 |---|---|---|---|
 | Streamlit Community Cloud ([manage your app](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app), [status](https://docs.streamlit.io/deploy/streamlit-community-cloud/status)) | Memory about 690 MB minimum to 2.7 GB maximum ("may change at any time"); CPU 0.078–2 cores. Apps **sleep after 12 hours without traffic**; any visitor can wake them. Public repo means public app. Python 3.12 default. Hosted in the US. | See the memory table below. Cold start about 3.4 s plus container wake-up | Main risk: the memory allowance could be near the minimum. See the mitigations and fallback below. Sleeping means the first visitor after a quiet period waits about 30–60 s |
-| GitHub ([large files](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github)) | Files over 100 MiB blocked; warning at 50 MiB; repository ideally under 1 GB | Largest committed file 9.9 MB; about 25 MB in total | Low. The 222 MB Random Forest stays local (ignored by Git) |
+| GitHub ([large files](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github)) | Files over 100 MiB blocked; warning at 50 MiB; repository ideally under 1 GB | Largest committed file 9.9 MB; about 31 MB in total | Low. The 222 MB Random Forest stays local (ignored by Git) |
 | GitHub Actions ([billing](https://docs.github.com/en/billing/managing-billing-for-your-products/managing-billing-for-github-actions/about-billing-for-github-actions), [schedule](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows), [notifications](https://docs.github.com/en/actions/concepts/workflows-and-actions/notifications-for-workflow-runs)) | Standard runners free for **public** repositories (private: $12/month of included compute, then blocked). Schedules can be delayed at busy times. **Scheduled workflows in public repos are disabled after 60 days without repository activity.** Failure notifications for scheduled runs go to the user who created the workflow. | CI about 3–5 min per push; update about 3–5 min per month (up to about 20 min if the retry is used) | If the repository is quiet for 60 days, the monthly update stops. GitHub emails a warning; re-enable it with one click, or run it manually. The data then stays at its last good version |
 | data.gov.sg ([rate limits](https://guide.data.gov.sg/developer-guide/api-overview/api-rate-limits.md), [API keys](https://guide.data.gov.sg/developer-guide/api-overview/how-to-request-an-api-key.md)) | Rate limits enforced since 31 Dec 2025. Without a key, 2 dataset downloads per 10 s; HTTP 429 above that | 7 metadata checks; up to 7 downloads per month, spaced 6 s apart, with retries | Low. Optional: a free key stored as the `DATA_GOV_SG_API_KEY` repository secret |
 
 ### Memory under realistic use (measured locally on Windows, 22 Dec 2026)
 
+Pages are called by their current names. Until 29 Dec 2026, Price trends was called "Market
+dashboard", Compare towns "Interactive Explorer", What can I afford? "Affordability" and Lease
+left on a flat "Lease decay".
+
 All 6 pages of that version, with a fresh server for each run. Scripted visitors stay connected and open each
-page at the same instant, including estimates and different Interactive Explorer filters.
+page at the same instant, including estimates and different Compare towns filters.
 
 | Scenario | Before: steady (peak) | Now: steady (peak) |
 |---|---|---|
@@ -83,11 +89,11 @@ page at the same instant, including estimates and different Interactive Explorer
 | **Estimator-only fallback**, 5 visitors | 0.35 GB (0.40 GB) | not affected |
 
 "Before" is the version with two copies of the full sales table in memory. The peak lasts only
-while several visitors load the Market dashboard at the same moment. The Interactive Explorer
-adds almost nothing, because it shares the Market dashboard's table. Different Market dashboard
+while several visitors load Price trends at the same moment. Compare towns
+adds almost nothing, because it shares the table used by Price trends. Different Price trends
 filters per visitor were not part of this test.
 
-**After adding Affordability, Lease decay, Million-dollar flats and the Home summary**
+**After adding What can I afford?, Lease left on a flat, Million-dollar flats and the Home summary**
 (26 Dec 2026, one run of each, same method, measured before and after on the same day):
 
 | Scenario | Before: steady (peak) | After: steady (peak) |
@@ -112,8 +118,8 @@ What made the difference, with unchanged results:
 - Tabs are worked out only when they are opened.
 
 The pages added on 26 Dec read summary files of under 50 KB in total and never load the full sales table (a
-test enforces this). The Million-dollar flats page shares one copy of the map with the Market
-dashboard.
+test enforces this). The Million-dollar flats page shared one copy of the map with
+Price trends, which now draws a simplified map of its own.
 
 Earlier browser-based figures (16 Dec 2026, 5 pages, 5 visitors): 2.0 GB (2.17 GB) before the
 first optimisation and 0.96 GB (1.03 GB) after it. The method was different, so they are not
@@ -123,12 +129,12 @@ Fixes that made the difference, all with unchanged results:
 - One shared read-only copy of the data for all visitors (`app/shared_data.py`).
 - The partial month removed once, instead of on every chart, and only that one version of the
   sales table kept in memory.
-- Only the 13 columns the Market dashboard and Interactive Explorer use are loaded, instead of
+- Only the 13 columns Price trends and Compare towns use are loaded, instead of
   all 24 (`DASHBOARD_COLUMNS` in `app/shared_data.py`).
 - The trend calculation no longer copies the whole table (proven identical to the original
   method).
 - Filtered views shared, with at most 3 cached filter combinations, expiring after 15 minutes.
-- The estimator reads only the 2017-onwards file.
+- The estimator read only the 2017-onwards file (since 29 Dec, only small summary files).
 
 **Remaining risk:** if Community Cloud gives the app the minimum allowance (about 690 MB),
 the measured peaks fit, with about 80 MB to spare in the hardest test. More than 5 visitors at the
@@ -139,11 +145,11 @@ and runs without installing the project.
 ### Other risks
 - **Redeploy after bot commits:** GitHub's documentation confirms that commits made by the
   workflow do not trigger other workflows. It does not say whether they trigger Streamlit's
-  redeploy. Check this after the first real update: the home page date should change. If it
+  redeploy. Check this after the first real update: the date on the About page should change. If it
   doesn't, use "Reboot app" in Community Cloud once a month, or redeploy manually.
 - **Model ageing:** the model is not retrained automatically (by design); see
   [model_management.md](model_management.md).
-- **Third-party map tiles:** the town map loads CARTO/OpenStreetMap tiles in the visitor's
+- **Third-party map tiles:** the map on Million-dollar flats loads CARTO/OpenStreetMap tiles in the visitor's
   browser. Everything else works without them.
 - **Time zone:** Community Cloud runs in the US, so "today" (the latest selectable sale month)
   can differ from Singapore time by a day at month boundaries. This is harmless.
@@ -183,8 +189,8 @@ Scheduled workflows only run on the default branch.
 | Startup | About 3.4 s locally (imports 1.3 s, data 1.1 s, model and explainer 0.6 s) |
 | Persistent storage | **Not needed.** The app only reads repository files; data updates arrive as commits |
 | Fresh-clone test (22 Dec 2026) | Only the files Git would publish (175 files, 25 MB) were copied to a new folder. **174 tests passed and 2 were skipped** (both check the local-only Milestone 4 comparison model; no production feature is skipped). The tests open all 6 pages of the full app and the estimator-only fallback, without installing the project. An earlier check with a real server from such a copy (16 Dec 2026, before the Interactive Explorer page) served the then 5 pages without errors |
-| Public-app settings (`.streamlit/config.toml`) | `toolbarMode = "viewer"` (no developer menu), `showErrorDetails = "none"` (no tracebacks), XSRF protection on, uploads limited (the app has none), usage statistics off |
-| Visitor privacy | No login, no data stored from visitors, no uploads, no analytics. Estimator inputs stay in the visitor's session only |
+| Public-app settings (`.streamlit/config.toml`) | `toolbarMode = "viewer"` (no developer menu), `showErrorDetails = "none"` (no tracebacks), XSRF protection on, uploads limited (the app has none), usage statistics off (some were still sent on the live app: see the Privacy page) |
+| Visitor privacy | No login, no data stored from visitors, no uploads, and the app adds no analytics. Streamlit's hosting does use cookies and analytics; the app's Privacy page lists them. Estimator inputs stay in the visitor's session only |
 
 ## 6. Steps to publish and deploy
 
