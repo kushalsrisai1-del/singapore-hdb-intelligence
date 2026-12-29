@@ -11,7 +11,9 @@ market. It covers:
 > **Live app:** [sg-hdb-intelligence.streamlit.app](https://sg-hdb-intelligence.streamlit.app)
 > (free hosting: it may take a minute to wake up). See [docs/deployment.md](docs/deployment.md).
 
-![Price estimator](docs/images/estimator.jpg)
+![Front page](docs/images/home.jpg)
+
+*Estimates are statistical summaries of past sales, not official valuations.*
 
 ## Problem
 
@@ -26,29 +28,28 @@ asks:
 
 ## What it does
 
-Nine main pages, opened from the menu at the top, no login (plus About, Privacy and Terms).
-The app uses plain words; technical names are in closed sections on the two "How it works" pages:
+Nine main pages in plain words, plus About, Privacy and Terms. No login. There is a light and a
+dark look, and layouts for laptops and phones.
 
-| Page | Contents |
-|---|---|
-| **Home** | What the project does, short descriptions of the main pages, a rule-based summary of the latest month, and data freshness |
-| **Estimate a price** | Enter town, flat type, flat model, floor area, storey, lease start year and sale month. You get an estimate, a likely range, the main reasons (exact SHAP), warnings for unusual flats, and the closest recent real sales with where the estimate sits among them |
-| **What can I afford?** | Enter a budget to see which towns and flat types fit, from the last 12 months of sales |
-| **Price trends** | Price trends 1990–2026, town map and rankings, flat types, price drivers with like-for-like comparisons, and data-quality notes |
-| **Lease left on a flat** | How price per sqm differs as the remaining lease gets shorter: same town, flat type and quarter, also allowing for floor and size |
-| **Million-dollar flats** | Flats resold for $1,000,000 or more: count and share over time, and a map by town |
-| **How accurate is it?** | The current 8-input model compared with its earlier 9-input version, Random Forest, Linear Regression and a simple baseline; errors by town, flat type and year |
-| **How the price is worked out** | For the selected 8-input model: global importance (SHAP and permutation), SHAP summary, step-by-step explanation of any 2026 sale |
-| **Compare towns** | Apache ECharts views: zoomable price trend, town × flat type price-per-sqm heatmap and town ranking ([details](docs/echarts_page.md)) |
+| Menu | Page | Contents |
+|---|---|---|
+| | **Home** | A picture front page, then one screen of cards. Choose a town and flat type to see an estimate, town prices on a map, the price trend, what a budget buys and recent sales |
+| Buying | **Estimate a price** | Enter a flat's details to get an estimate and a likely range, how each detail moved the price, how far to trust it, and up to 15 similar recent sales |
+| Buying | **What can I afford?** | Enter a budget to see which towns and flat types fit, from the last 12 complete months of sales |
+| Buying | **Compare towns** | Town ranking, prices by town and flat type, and a month-by-month chart you can zoom |
+| Market | **Price trends** | Prices since 1990 by year, quarter or month, the latest month in brief, a town map, flat types and HDB's price index. Filter by year, flat type and town |
+| Market | **Lease left on a flat** | How the price per square metre differs as fewer years are left, compared fairly |
+| Market | **Million-dollar flats** | Flats resold for $1,000,000 or more: how many each year, and where |
+| How it works | **How accurate is it?** | Five methods compared on real sales, with misses by town, flat type and year |
+| How it works | **How the price is worked out** | Which details matter most, and a step-by-step explanation of any 2026 sale in the final test |
 
-| Home | Price trends |
+| Home, dark look | Estimate a price |
 |---|---|
-| ![Home](docs/images/home.jpg) | ![Price trends](docs/images/market.jpg) |
+| ![Home cards in the dark look](docs/images/home-dark.jpg) | ![Estimate a price](docs/images/estimator.jpg) |
+| **Price trends** | **How accurate is it?** |
+| ![Price trends](docs/images/market.jpg) | ![Five methods compared on 2026 sales](docs/images/evaluation.jpg) |
 
-| How accurate is it? | How the price is worked out |
-|---|---|
-| ![Model evaluation: five models compared on unseen 2026 sales](docs/images/evaluation.jpg) | ![Model explanations: SHAP and permutation importance](docs/images/explanations.jpg) |
-| The current 8-input model and four others on unseen 2026 sales (complete months, Jan–Nov) | Global SHAP and permutation importance for the selected 8-input model |
+![How the price is worked out](docs/images/explanations.jpg)
 
 ## Results
 
@@ -69,8 +70,8 @@ it repeats lease start year plus sale date (R² 0.9996). Removing it improved va
 in all 7 years tested.
 
 Key findings from the analysis:
-- **Price cycles:** 1997 peak, −26% by 2002, ×2 to 2013, −12% to 2019, +57% to 2025. Prices
-  have been flat since mid-2025.
+- **Price cycles:** 1997 peak, −26% by 2002, ×2 to 2013, −12% to 2019, +57% to 2025. The
+  median price per sqm has been about flat since mid-2025.
 - **Like-for-like comparisons matter:** flat mix shifted strongly from 3-room to 4-room
   flats. Short-lease flats *look* expensive per sqm only because many are in central towns.
   Like for like, they sell about 7% below the typical flat of the same town, type and year.
@@ -105,11 +106,13 @@ flowchart TB
     ML -->|"model, explanations"| APP
 ```
 
-Price trends, Compare towns and the analysis (EDA) read the processed data
-directly; Estimate a price and How the price is worked out use the selected 8-input model. Home,
-What can I afford?, Lease left on a flat and Million-dollar flats read only small summary files (under 50 KB
-in total), rebuilt and checked with every data update. CI only
-reads the repository; the monthly update is the only automated job that changes data files.
+- **Full sales table:** only Price trends and Compare towns use it.
+- **Small summary files (about 0.3 MB in total):** used by Home, Estimate a price, What can I
+  afford?, Lease left on a flat and Million-dollar flats. They are rebuilt and checked with every
+  data update.
+- **The selected 8-input model:** used by Home, Estimate a price and How the price is worked out.
+- **Automation:** CI only reads the repository. The monthly update is the only automated job that
+  changes data files.
 
 ## Methodology (summary)
 
@@ -182,14 +185,14 @@ pytest                          # 293 tests, no network needed
 ## Project structure
 
 ```
-app/            streamlit_app.py (entry, Home) + estimator, affordability, market, lease,
-                million-dollar, compare towns (ECharts), accuracy and
-                explanation pages; about, privacy and terms pages
+app/            streamlit_app.py (entry and menu), one file per page, and shared
+                files for charts, colours (light and dark), layout and wording;
+                styles/ (page styles) and static/ (pictures)
 src/hdb/        ingest, clean, validate, summaries, pipeline,
                 update                                          (data)
-                eda, eda_report, explorer                       (analysis)
+                eda, eda_report, explorer, town_map             (analysis)
                 features, models, evaluate, train, selection,
-                model_results                                   (machine learning)
+                model_results, experiment_remaining_lease       (machine learning)
                 explain, explain_report                         (explainable AI)
                 predict, estimator                              (prediction interface)
 tests/          293 tests (unit, end-to-end, app workflow, leakage, SHAP, safe updates)
@@ -229,6 +232,7 @@ Contains information from the HDB Resale Flat Prices datasets, the HDB Resale Pr
 the URA Master Plan 2019 Planning Area Boundary, accessed from data.gov.sg, which is made
 available under the terms of the
 [Singapore Open Data Licence version 1.0](https://data.gov.sg/open-data-licence).
-This is an independent project, not endorsed by HDB or any government agency.
+This is an independent student project, not affiliated with or endorsed by HDB or any government
+agency. Estimates are not official valuations.
 
 Code: MIT licence, see [LICENSE](LICENSE).
