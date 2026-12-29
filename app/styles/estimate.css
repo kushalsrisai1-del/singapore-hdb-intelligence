@@ -60,7 +60,7 @@
 .tot .b {background:var(--accent)}
 .first .b {background:var(--neutral)}
 @supports(animation-timeline:view()) {
-  @media(min-width:901px) {
+  @media(min-width:1021px) {
     .stair {view-timeline-name:--stair}
     .st1 .b {animation:growy linear both; animation-timeline:--stair;
         animation-range:entry calc(20% + var(--i)*5%) entry calc(60% + var(--i)*5%)}}}
@@ -103,23 +103,23 @@
 .lim div {border-top:1px solid var(--line); padding:10px 0}
 .lim b {font-size:17px; font-weight:600}
 .lim p {margin:2px 0 0; font-size:15px; color:var(--text2)}
-@media(min-width:901px) and (max-height:740px) {
+@media(min-width:1021px) and (max-height:740px) {
   .st-key-est_form {padding:14px 20px; gap:4px}
   .st-key-est_left {gap:10px}}
-@media(max-width:900px) {
+@media(max-width:1020px) {
   .st-key-est {padding:0; min-height:0}
   .st-key-est::before {display:none}
   .st-key-est>[data-testid="stElementContainer"]:has(.draw) {display:none}
   .st-key-est>[data-testid="stLayoutWrapper"]>.stHorizontalBlock {flex-direction:column; gap:0}
   .st-key-est>[data-testid="stLayoutWrapper"]>.stHorizontalBlock>.stColumn {width:100%!important;
       flex:none!important; min-width:0!important}
-  .st-key-est_left {padding:16px 20px 0; gap:0}
-  .draw.p {position:static; height:210px; margin:12px -20px 0; position:relative}
+  .st-key-est_left {padding:16px var(--pad) 0; gap:0}
+  .draw.p {position:static; height:210px; margin:12px calc(-1*var(--pad)) 0; position:relative}
   .st-key-est_form {border-radius:16px 16px 0 0; border-bottom:0; padding:20px; margin-top:-16px;
       position:relative}
   .st-key-est_form .stHorizontalBlock {flex-wrap:nowrap}
   .st-key-est_form .stColumn {min-width:0!important}
-  .st-key-est_right {background:var(--ink); padding:32px 20px}
+  .st-key-est_right {background:var(--ink); padding:32px var(--pad)}
   .res {display:block}
   .res .r {margin-top:12px; padding:0}
   .stair {display:block}
@@ -148,9 +148,9 @@
 @supports(animation-timeline:scroll()) {
   .st-key-quick {animation:dock linear both; animation-timeline:scroll(nearest);
       animation-range:35svh 65svh}}
-@media(min-width:901px) {
+@media(min-width:1021px) {
   .draw.p {display:none}}
-@media(max-width:900px) {
+@media(max-width:1020px) {
   .st-key-bar>[data-testid="stLayoutWrapper"]>.stHorizontalBlock>.stColumn:first-child {display:none}
   .st-key-quick .stHorizontalBlock {min-width:620px}
   .st-key-bar .stColumn {min-width:0!important}
@@ -165,8 +165,11 @@
 .res .r span b {display: inline; font-size: 15px;}
 .st-key-pair_a {scroll-margin-top: 8rem;}
 
-/* Medium-width windows: the button's full text always fits, on two lines when very narrow */
-@media(min-width:901px) and (max-width:1300px) {
+/* Medium-width windows: the button's full text always fits */
+@media(min-width:1021px) and (max-width:1300px) {
   .st-key-go button {padding: 0 8px;}
   .st-key-go button p {font-size: 15px; line-height: 1.2; white-space: normal; overflow: visible;}
+}
+@media(min-width:1021px) and (max-width:1100px) {
+  .sr {column-gap: 12px;}
 }
